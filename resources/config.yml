@@ -1,0 +1,8 @@
+ban-message:
+  enabled: true
+
+webhook:
+  enabled: true
+  alerts: true
+  bans: true
+  url: "https://discord.com/api/webhooks/999614363226869852/t1ReEuT82rLxLWncGp1vXun4gyV0YdkFgo79YmastFr0qjhoQELTxPxo3YAu1WwjX356"

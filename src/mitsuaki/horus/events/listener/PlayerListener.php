@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace mitsuaki\horus\events\listener;
+
+use mitsuaki\horus\utils\Utils;
+use pocketmine\event\entity\EntityDamageByEntityEvent;
+use pocketmine\event\entity\EntityDamageEvent;
+use pocketmine\event\Listener;
+use pocketmine\player\Player;
+
+class PlayerListener extends Utils implements Listener {
+
+    public function onDamage(EntityDamageEvent $event) : void {
+        $player = $event->getEntity();
+        if (!$player instanceof Player) return;
+
+        $session = $this->getHorus()->getSessionManager()->getSession($player);
+        if (is_null($session)) return;
+
+        if ($event instanceof EntityDamageByEntityEvent && $event->getDamager() instanceof Player) {
+            $session = $this->getHorus()->getSessionManager()->getSession($event->getDamager());
+            if (is_null($session)) return;
+
+            //ToDo : maybe send a Toast to player via configuration
+        }
+
+        if ($this->getHorus()->hasGoodTps() && $player->getNetworkSession()->getPing() <= 150) {
+            $session->checkPlayer($event);
+        }
+    }
+}

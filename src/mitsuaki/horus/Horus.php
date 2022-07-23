@@ -45,4 +45,8 @@ final class Horus extends PluginBase {
     public function getSessionManager() : SessionManager {
         return $this->sessionMgr;
     }
+
+    public function getCheckManager() : CheckManager {
+        return $this->checkMgr;
+    }
 }

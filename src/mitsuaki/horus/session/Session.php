@@ -4,25 +4,19 @@ declare(strict_types=1);
 
 namespace mitsuaki\horus\session;
 
-use mitsuaki\horus\check\Check;
-use mitsuaki\horus\check\combat\reach\ReachA;
+use mitsuaki\horus\utils\Utils;
 use pocketmine\event\Event;
 use pocketmine\network\mcpe\protocol\DataPacket;
 use pocketmine\network\mcpe\protocol\ToastRequestPacket;
 use pocketmine\player\Player;
 
-class Session {
+class Session extends Utils {
 
     private Player $player;
-
-    /** @var Check[] */
-    public array $checks = [];
     public int $lastToast = 0;
 
     public function __construct(Player $player) {
         $this->player = $player;
-
-        $this->checks["ReachA"] = new ReachA();
     }
 
     public function getPlayer() : Player {
@@ -38,7 +32,7 @@ class Session {
     }
 
     public function checkPlayer($data) : void {
-        foreach($this->checks as $check) {
+        foreach($this->getHorus()->getCheckManager()->getAllCheck() as $check) {
             if($data instanceof Event) {
                 $check->checkEvent($this, $data);
             }

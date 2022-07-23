@@ -1,0 +1,10 @@
+name: Horus
+main: mitsuaki\horus\Horus
+
+version: 0.1.0
+description: ""
+
+api: [4.0.0]
+
+author: Mitsuaki
+website: "https://github.com/Mitsuaaki"

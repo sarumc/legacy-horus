@@ -1,5 +1,5 @@
 <p align="center">
-  <img width="300" height="300" src="https://raw.githubusercontent.com/Mitsuaaki/Horus/main/assets/logo.png?token=GHSAT0AAAAAABUHF7J3BJQPSFYVABIPK4HMYW5TH6Q">
+  <img width="300" height="300" src="https://media.discordapp.net/attachments/988895932160565338/1000372303676317756/logo.png">
 </p>
 
 <p align="center"><b><font size="+16">Horus</font></b></p>

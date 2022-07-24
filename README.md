@@ -1,5 +1,5 @@
 <p align="center">
-  <img width="300" height="300" src="https://raw.githubusercontent.com/Mitsuaaki/Horus/main/assets/logo.png?token=GHSAT0AAAAAABUHF7J2XOK2RV4ELYGL6JEUYW5RO2Q">
+  <img width="300" height="300" src="https://raw.githubusercontent.com/Mitsuaaki/Horus/main/assets/logo.png?token=GHSAT0AAAAAABUHF7J3BJQPSFYVABIPK4HMYW5TH6Q">
 </p>
 
 <p align="center"><b><font size="+16">Horus</font></b></p>

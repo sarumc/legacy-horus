@@ -10,7 +10,7 @@ In addition to being developed under pocketmine, it is also present under bdsx a
 ## Why « Horus » ?
 
 Horus is the son of Osiris and Isis, the divine child of the sacred triad. He is one of the many gods associated with the falcon. His name means “he who is above”.
-Thats sipmly why i called it Horus, because an AntiCheat is above everything and watching you during your experience on the server 👀...
+Thats simply why i called it Horus, because an AntiCheat is above everything and watching you during your experience on the server 👀...
 
 ## Planned Features
 

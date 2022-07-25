@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace mitsuaki\horus\events\listener;
+namespace mitsuaki\horus\listener;
 
 use mitsuaki\horus\utils\Utils;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
@@ -27,7 +27,7 @@ class PlayerListener extends Utils implements Listener {
         }
 
         if ($this->getHorus()->hasGoodTps() && $player->getNetworkSession()->getPing() <= 150) {
-            $session->checkPlayer($event);
+            $session->checkPotentialCheat($event);
         }
     }
 }

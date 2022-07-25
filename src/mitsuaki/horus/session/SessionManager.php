@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace mitsuaki\horus\session;
 
-use mitsuaki\horus\events\session\SessionCloseEvent;
-use mitsuaki\horus\events\session\SessionOpenEvent;
 use mitsuaki\horus\Horus;
 use pocketmine\player\Player;
 
@@ -19,29 +17,27 @@ class SessionManager {
     }
 
     public function getSession(Player $player) : ?Session {
-        if(isset($this->sessions[$name = $player->getName()])) {
-            return $this->sessions[$name];
+        if(isset($this->sessions[spl_object_hash($player)])) {
+            return $this->sessions[spl_object_hash($player)];
         }
 
         return null;
     }
 
     public function openSession(Player $player) : void {
-        if(isset($this->sessions[$name = $player->getName()])) {
-            $this->plugin->getLogger()->warning("Overwriting session for $name, this might cause unexpected behaviour");
+        if(isset($this->sessions[spl_object_hash($player)])) {
+            $this->plugin->getLogger()->warning("Overwriting session for {$player->getName()}, this might cause unexpected behaviour");
         }
 
-        $this->sessions[$name] = new Session($player);
-        (new SessionOpenEvent())->call();
+        $this->sessions[spl_object_hash($player)] = new Session($player);
     }
 
     public function closeSession(Player $player) : void {
-        if(isset($this->sessions[$name = $player->getName()])) {
-            unset($this->sessions[$name]);
-            (new SessionCloseEvent())->call();
+        if(isset($this->sessions[spl_object_hash($player)])) {
+            unset($this->sessions[spl_object_hash($player)]);
 
         } else {
-            $this->plugin->getLogger()->warning("Trying to remove a not existing session for $name");
+            $this->plugin->getLogger()->warning("Trying to remove a not existing session for {$player->getName()}");
         }
     }
 }

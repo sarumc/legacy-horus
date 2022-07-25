@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace mitsuaki\horus\session;
 
+use mitsuaki\horus\processing\ClickProcessor;
 use mitsuaki\horus\utils\Utils;
 use pocketmine\event\Event;
 use pocketmine\network\mcpe\protocol\DataPacket;
@@ -14,6 +15,9 @@ class Session extends Utils {
 
     private Player $player;
     public int $lastToast = 0;
+
+    // Processing
+    public ClickProcessor $clickProcessor;
 
     public function __construct(Player $player) {
         $this->player = $player;
@@ -31,7 +35,7 @@ class Session extends Utils {
         return $this->getPlayer()->getNetworkSession()->getPing();
     }
 
-    public function checkPlayer($data) : void {
+    public function checkPotentialCheat($data) : void {
         foreach($this->getHorus()->getCheckManager()->getAllCheck() as $check) {
             if($data instanceof Event) {
                 $check->checkEvent($this, $data);

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace mitsuaki\horus\events\listener;
+namespace mitsuaki\horus\listener;
 
 use mitsuaki\horus\Horus;
 use mitsuaki\horus\utils\Utils;

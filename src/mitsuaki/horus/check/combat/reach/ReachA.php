@@ -15,6 +15,10 @@ use pocketmine\player\Player;
 
 class ReachA extends Check {
 
+    public function __construct() {
+        parent::__construct("Checks if the player range attack exceeds a limit following by is ping etc...");
+    }
+
     public function getMaxViolations() : int {
         return 3;
     }
@@ -36,6 +40,7 @@ class ReachA extends Check {
         }
     }
 
+    // Mavoric AC function
     public function getAllowedDistance(Player $damager): float {
         $projected = $damager->isOnGround() ? 4 : 6.2;
 

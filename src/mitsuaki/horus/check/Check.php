@@ -4,20 +4,21 @@ declare(strict_types=1);
 
 namespace mitsuaki\horus\check;
 
-use mitsuaki\horus\events\Event;
 use mitsuaki\horus\Horus;
 use mitsuaki\horus\session\Session;
-use mitsuaki\horus\tasks\SendWebHookTask;
 use mitsuaki\horus\utils\discord\DiscordUtils;
 use mitsuaki\horus\utils\discord\types\Embed;
 use mitsuaki\horus\utils\discord\types\Message;
 use mitsuaki\horus\utils\Utils;
+use pocketmine\event\Event;
 use pocketmine\network\mcpe\protocol\DataPacket;
 use pocketmine\scheduler\ClosureTask;
 
 abstract class Check extends Utils {
 
     private array|int $checkViolations = [];
+
+    public function __construct(private string $description) {}
 
     public function getName() : string {
         $arr = explode("\\", get_class($this));
@@ -60,8 +61,8 @@ abstract class Check extends Utils {
                 $msg->setAvatarURL("https://media.discordapp.net/attachments/988895932160565338/1000372303676317756/logo.png?width=612&height=609");
 
                 $embed = new Embed();
-                $embed->setTitle($session->getName() . "has been banned by {$this->getName()} check");
-                $embed->setDescription("[**Violations**={$this->checkViolations[$this->getName()]}\n\n**Latency:** {$session->getPing()}\n\n**Mod:** Horus\n\n**Duration:** 30d");
+                $embed->setTitle($session->getName() . " has been banned by {$this->getName()} check");
+                $embed->setDescription("**Violations:** {$this->checkViolations[$this->getName()]}\n\n**Latency:** {$session->getPing()}\n\n**Mod:** Horus\n\n**Duration:** 30d");
                 $embed->setColor(16064030);
                 $embed->setFooter("Horus", "https://media.discordapp.net/attachments/988895932160565338/1000372303676317756/logo.png?width=612&height=609");
                 $embed->setTimestamp(new \DateTime("now"));

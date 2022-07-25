@@ -8,6 +8,7 @@ use mitsuaki\horus\check\Check;
 use mitsuaki\horus\session\Session;
 use pocketmine\event\Event;
 use pocketmine\network\mcpe\protocol\DataPacket;
+use pocketmine\network\mcpe\protocol\InventoryTransactionPacket;
 
 class AutoClickerA extends Check {
 
@@ -22,7 +23,19 @@ class AutoClickerA extends Check {
     public function checkEvent(Session $session, Event $event) : void { }
 
     public function checkClientPacket(Session $session, DataPacket $packet) : void {
-         if($session->clickProcessor->cps > 20) $this->fail($session);
+        if($packet instanceof InventoryTransactionPacket) {
+            if($packet->trData->getTypeId() === InventoryTransactionPacket::TYPE_USE_ITEM_ON_ENTITY) {
+                $time = microtime(true);
+                array_unshift($session->clicks, $time);
+
+                $cps = count(array_filter($session->clicks, function(float $t) use($time) : bool {
+                    return ($time - $t) <= 1;
+                }));
+
+                if($cps > 20) $this->fail($session);
+            }
+
+        }
     }
 
     public function checkServerPacket(Session $session, DataPacket $packet) : void {}

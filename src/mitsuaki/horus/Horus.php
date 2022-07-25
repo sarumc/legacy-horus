@@ -18,7 +18,7 @@ final class Horus extends PluginBase {
     private SessionManager $sessionMgr;
     private CheckManager $checkMgr;
 
-    public const PREFIX = "§7( §eHorus §7) §l» §r";
+    public const PREFIX = "§7(§eHorus§7) §l» §r";
 
     public function onLoad() : void {
         self::$instance = $this;
@@ -30,7 +30,7 @@ final class Horus extends PluginBase {
         $this->saveDefaultConfig();
 
         $this->getServer()->getPluginManager()->registerEvents(new ConnectionListener(), $this);
-        $this->getServer()->getPluginManager()->registerEvents(new DataPacketListener(), $this);
+        //$this->getServer()->getPluginManager()->registerEvents(new DataPacketListener(), $this);
         $this->getServer()->getPluginManager()->registerEvents(new PlayerListener(), $this);
 
         $this->getLogger()->info(TextFormat::GREEN . "Horus has been successfully enabled !");

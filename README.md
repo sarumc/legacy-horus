@@ -4,8 +4,8 @@
 
 <p align="center"><b><font size="+16">Horus</font></b></p>
 
-Horus is a private anti-cheat for minecraft bedrock edition servers (sold to CoffeeNetwork & Histeria, use by my own network named Hoku). 
-In addition to being developed under pocketmine, it is also present under bdsx and dragonfly.
+Horus is a private anti-cheat for minecraft bedrock edition servers (sold to CoffeeNetwork & Histeria, use by my own network named Hoku). <br>
+In addition to being developed under pocketmine, it's also present under bdsx and dragonfly.
 
 ## Why « Horus » ?
 
@@ -23,3 +23,8 @@ These are a list of the current checks Horus has, along with descriptions of tho
 
 - **Reach**
   - A: Checks if the player's range exceeds a certains limit.
+
+- **AutoClicker**
+  - A: Checks if the player's cps exceeds a certains limit.
+
+- **

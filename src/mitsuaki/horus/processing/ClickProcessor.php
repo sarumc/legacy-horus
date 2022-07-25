@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace mitsuaki\horus\processing;
 
-use mitsuaki\horus\utils\MathsUtils;
 use pocketmine\event\Event;
 use pocketmine\event\server\DataPacketReceiveEvent;
-use pocketmine\network\mcpe\protocol\AnimatePacket;
 use pocketmine\network\mcpe\protocol\InventoryTransactionPacket;
 
 class ClickProcessor extends Processor {
@@ -21,7 +19,7 @@ class ClickProcessor extends Processor {
 
             if($packet instanceof InventoryTransactionPacket) {
                 if($packet->trData->getTypeId() === InventoryTransactionPacket::TYPE_USE_ITEM_ON_ENTITY) {
-                    $time = MathsUtils::getMicroTime();
+                    $time = microtime(true);
                     array_unshift($this->clicks, $time);
 
                     $this->cps = count(array_filter($this->clicks, function(float $t) use($time) : bool {

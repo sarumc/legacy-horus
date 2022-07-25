@@ -6,8 +6,10 @@ namespace mitsuaki\horus\check;
 
 use mitsuaki\horus\check\combat\autoclicker\AutoClickerA;
 use mitsuaki\horus\check\combat\reach\ReachA;
+use mitsuaki\horus\utils\Utils;
+use pocketmine\utils\TextFormat;
 
-final class CheckManager {
+final class CheckManager extends Utils {
 
     /** @var Check[] */
     private array $checks = [];

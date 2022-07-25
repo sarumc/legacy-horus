@@ -40,7 +40,6 @@ class ReachA extends Check {
         }
     }
 
-    // Mavoric AC function
     public function getAllowedDistance(Player $damager): float {
         $projected = $damager->isOnGround() ? 4 : 6.2;
 

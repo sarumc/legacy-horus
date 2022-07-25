@@ -8,6 +8,7 @@ use mitsuaki\horus\Horus;
 use pocketmine\Server;
 use pocketmine\utils\Config;
 
+
 class Utils {
 
     public function getServer() : Server {
@@ -21,4 +22,5 @@ class Utils {
     public function getConfig() : Config {
         return $this->getHorus()->getConfig();
     }
+
 }

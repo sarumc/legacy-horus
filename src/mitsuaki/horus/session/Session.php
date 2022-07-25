@@ -16,8 +16,11 @@ class Session extends Utils {
     private Player $player;
     public int $lastToast = 0;
 
-    // Processing
+    // try to do a processing update
     public ClickProcessor $clickProcessor;
+
+    // Data : ToDo --> Move into processors
+    public array $clicks = [];
 
     public function __construct(Player $player) {
         $this->player = $player;

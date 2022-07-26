@@ -7,7 +7,6 @@ namespace mitsuaki\horus\check;
 use mitsuaki\horus\check\combat\autoclicker\AutoClickerA;
 use mitsuaki\horus\check\combat\reach\ReachA;
 use mitsuaki\horus\utils\Utils;
-use pocketmine\utils\TextFormat;
 
 final class CheckManager extends Utils {
 
@@ -16,6 +15,7 @@ final class CheckManager extends Utils {
 
     public function __construct() {
         $this->checks["ReachA"] = new ReachA();
+
         $this->checks["AutoClickerA"] = new AutoClickerA();
     }
 

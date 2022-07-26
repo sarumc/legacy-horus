@@ -25,8 +25,6 @@ class ConnectionListener extends Utils implements Listener{
                 );
             }
         }
-
-        //$event->call();
     }
 
     public function onJoin(PlayerJoinEvent $event) : void {

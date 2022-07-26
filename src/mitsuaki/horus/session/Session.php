@@ -14,7 +14,8 @@ use pocketmine\player\Player;
 class Session extends Utils {
 
     private Player $player;
-    public int $lastToast = 0;
+    private int $lastToast = 0;
+    public array|int $checkViolations = [];
 
     // try to do a processing update
     public ClickProcessor $clickProcessor;

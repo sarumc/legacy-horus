@@ -22,5 +22,4 @@ class Utils {
     public function getConfig() : Config {
         return $this->getHorus()->getConfig();
     }
-
 }

@@ -8,6 +8,7 @@ use mitsuaki\horus\utils\Utils;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\event\Listener;
+use pocketmine\event\server\DataPacketReceiveEvent;
 use pocketmine\player\Player;
 
 class PlayerListener extends Utils implements Listener {
@@ -28,6 +29,20 @@ class PlayerListener extends Utils implements Listener {
 
         if ($this->getHorus()->hasGoodTps() && $player->getNetworkSession()->getPing() <= 150) {
             $session->checkPotentialCheat($event);
+        }
+    }
+
+    public function onReceive(DataPacketReceiveEvent $event) : void {
+        $player = $event->getOrigin()->getPlayer();
+        $packet = $event->getPacket();
+
+        if(!$player instanceof Player) return;
+
+        $session = $this->getHorus()->getSessionManager()->getSession($player);
+        if (is_null($session)) return;
+
+        if($this->getHorus()->hasGoodTps() && $player->getNetworkSession()->getPing() <= 150) {
+            $session->checkPotentialCheat($packet);
         }
     }
 }

@@ -6,7 +6,6 @@ namespace mitsuaki\horus;
 
 use mitsuaki\horus\check\CheckManager;
 use mitsuaki\horus\listener\ConnectionListener;
-use mitsuaki\horus\listener\DataPacketListener;
 use mitsuaki\horus\listener\PlayerListener;
 use mitsuaki\horus\session\SessionManager;
 use pocketmine\plugin\PluginBase;
@@ -30,7 +29,6 @@ final class Horus extends PluginBase {
         $this->saveDefaultConfig();
 
         $this->getServer()->getPluginManager()->registerEvents(new ConnectionListener(), $this);
-        //$this->getServer()->getPluginManager()->registerEvents(new DataPacketListener(), $this);
         $this->getServer()->getPluginManager()->registerEvents(new PlayerListener(), $this);
 
         $this->getLogger()->info(TextFormat::GREEN . "Horus has been successfully enabled !");

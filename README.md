@@ -14,7 +14,7 @@ Thats simply why i called it Horus, because an AntiCheat is above everything and
 ## Planned Features
 
 - [ ] Banwaves.
-- [ ] Configurables checks.
+- [ x ] Configurables checks.
 
 ## Detections
 

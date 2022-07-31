@@ -7,7 +7,7 @@ namespace mitsuaki\horus\utils;
 use mitsuaki\horus\Horus;
 use pocketmine\player\Player;
 
-final class ChatUtils {
+final class ChatUtils extends Utils {
     
     private static array $cooldown = [];
     public static array $msgLogs = [];

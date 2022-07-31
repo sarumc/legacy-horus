@@ -5,7 +5,6 @@
 <p align="center"><b><font size="+16">Horus</font></b></p>
 
 Horus is a private anti-cheat for minecraft bedrock edition servers (sold to CoffeeNetwork & Histeria, use by my own network named Hoku). <br>
-In addition to being developed under pocketmine, it's also present under bdsx and dragonfly.
 
 ## Why « Horus » ?
 

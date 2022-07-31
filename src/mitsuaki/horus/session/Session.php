@@ -22,6 +22,9 @@ class Session extends Utils {
     public Player $lastEntityHit;
     public int $lastAttackTick;
 
+    //Aim
+    public array $pitchMatch = [];
+
     public function __construct(Player $player) {
         $this->player = $player;
     }

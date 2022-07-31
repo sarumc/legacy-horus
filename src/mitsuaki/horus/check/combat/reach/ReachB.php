@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace mitsuaki\horus\check\reach;
+namespace mitsuaki\horus\check\combat\reach;
 
 use mitsuaki\horus\check\Check;
 use mitsuaki\horus\session\Session;

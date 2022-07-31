@@ -23,6 +23,16 @@ detections:
     max_vl: 3
     punishment_type: "ban"
 
+  KillAuraA:
+    enabled: true
+    max_vl: 10
+    punishment_type: "ban"
+
+  KillAuraB:
+    enabled: true
+    max_vl: 10
+    punishement_type: "ban"  
+
   SwitchCombo:
     enabled: true
     max_vl: 5
@@ -33,5 +43,6 @@ detections:
     max_vl: 10
     punishment_type: "kick"
 
+  # doesn't really work well
   Xray:
-    enabled: true
+    enabled: false

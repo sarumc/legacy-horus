@@ -16,10 +16,6 @@ use pocketmine\player\Player;
 
 class PlayerListener extends Utils implements Listener {
 
-    public function onCreation(PlayerCreationEvent $event) : void {
-        $event->setPlayerClass(ACPlayer::class);
-    }
-
     public function onDamage(EntityDamageEvent $event) : void {
         $player = $event->getEntity();
         if (!$player instanceof Player) return;

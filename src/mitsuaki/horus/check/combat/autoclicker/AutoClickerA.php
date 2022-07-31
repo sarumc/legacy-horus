@@ -19,28 +19,19 @@ class AutoClickerA extends Check {
         parent::__construct("Checks if the player cps exceeds a certain limit.");
     }
 
-    public function getMaxViolations() : int {
-        return 15;
-    }
+    public function onEvent(Session $session, Event $event) : void {}
 
-    public function checkEvent(Session $session, Event $event) : void {}
+    public function onPacket(Session $session, DataPacket $packet) : void {
+        if($packet instanceof InventoryTransactionPacket) {
+            //equals to InventoryTransactionPacket::TYPE_USE_ITEM_ON_ENTITY
+            if ($packet->trData instanceof UseItemOnEntityTransactionData) {
+                if ($packet->trData->getActionType() === UseItemOnEntityTransactionData::ACTION_ATTACK) {
+                    $session->addCps(); if($session->cps > 20) $this->fail($session);
+                }
+            }
 
-    public function checkClientPacket(Session $session, DataPacket $packet) : void {
-        if(
-            ($packet instanceof InventoryTransactionPacket && $packet->trData instanceof UseItemOnEntityTransactionData && $packet->trData->getActionType() === UseItemOnEntityTransactionData::ACTION_ATTACK)
-            ||
-            ($packet instanceof LevelSoundEventPacket && $packet->sound === LevelSoundEvent::ATTACK_NODAMAGE)
-        ) {
-            $time = microtime(true);
-            array_unshift($session->clicks, $time);
-
-            $cps = count(array_filter($session->clicks, function (float $t) use ($time) : bool {
-                return ($time - $t) <= 1;
-            }));
-
-            if($cps > 20) $this->fail($session);
+        } else if (($packet instanceof LevelSoundEventPacket && $packet->sound === LevelSoundEvent::ATTACK_NODAMAGE)) {
+            $session->addCps(); if($session->cps > 20) $this->fail($session);
         }
     }
-
-    public function checkServerPacket(Session $session, DataPacket $packet) : void {}
 }

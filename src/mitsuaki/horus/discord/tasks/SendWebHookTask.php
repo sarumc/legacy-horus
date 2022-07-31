@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace mitsuaki\horus\utils\discord\tasks;
+namespace mitsuaki\horus\discord\tasks;
 
-use mitsuaki\horus\utils\discord\types\Embed;
-use mitsuaki\horus\utils\discord\types\Message;
+use mitsuaki\horus\discord\types\Embed;
+use mitsuaki\horus\discord\types\Message;
 use pocketmine\scheduler\AsyncTask;
 use pocketmine\Server;
 

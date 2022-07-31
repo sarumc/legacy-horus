@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace mitsuaki\horus\utils\discord\types;
+namespace mitsuaki\horus\discord\types;
 
 class Embed {
 

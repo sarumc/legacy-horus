@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace mitsuaki\horus\utils\discord;
+namespace mitsuaki\horus\discord;
 
-use mitsuaki\horus\utils\discord\tasks\SendWebHookTask;
-use mitsuaki\horus\utils\discord\types\Embed;
-use mitsuaki\horus\utils\discord\types\Message;
+use mitsuaki\horus\discord\tasks\SendWebHookTask;
+use mitsuaki\horus\discord\types\Embed;
+use mitsuaki\horus\discord\types\Message;
 use mitsuaki\horus\utils\Utils;
 
-final class DiscordUtils extends Utils {
+final class Discord extends Utils {
 
     protected string $url;
 

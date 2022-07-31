@@ -13,4 +13,10 @@ final class MathsUtils {
 
         return ($damager->getNetworkSession()->getPing() * 0.010) + $projected;
     }
+
+    public function getDistanceBetweenAngles(float $angle1, float $angle2) : int {
+        $distance = abs($angle1 - $angle2) % 360.0;
+        if ($distance > 180.0) $distance = 360.0 - $distance;
+        return $distance;
+    }
 }

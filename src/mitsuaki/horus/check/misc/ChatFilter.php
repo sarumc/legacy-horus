@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace mitsuaki\horus\misc;
+namespace mitsuaki\horus\check\misc;
 
 use mitsuaki\horus\check\Check;
 use mitsuaki\horus\session\Session;
@@ -17,18 +17,13 @@ class ChatFilter extends Check {
         parent::__construct("Filter the chat..");
     }
 
-    public function getMaxViolations() : int {
-        return 15;
-    }
-
-    public function checkEvent(Session $session, Event $event) : void {
+    public function onEvent(Session $session, Event $event) : void {
         if($event instanceof PlayerChatEvent) {
             if((new ChatUtils())->checkMessage($session->getPlayer(), $event->getMessage())) {
-                $this->fail($session);
+                $event->cancel();
             }
         }
     }
 
-    public function checkClientPacket(Session $session, DataPacket $packet) : void {}
-    public function checkServerPacket(Session $session, DataPacket $packet) : void {}
+    public function onPacket(Session $session, DataPacket $packet) : void {}
 }

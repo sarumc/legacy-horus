@@ -10,6 +10,10 @@ use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerJoinEvent;
 use pocketmine\event\player\PlayerPreLoginEvent;
 use pocketmine\event\player\PlayerQuitEvent;
+use pocketmine\event\server\DataPacketSendEvent;
+use pocketmine\network\mcpe\protocol\StartGamePacket;
+use pocketmine\network\mcpe\protocol\types\PlayerMovementSettings;
+use pocketmine\network\mcpe\protocol\types\PlayerMovementType;
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 
@@ -22,6 +26,18 @@ class ConnectionListener extends Utils implements Listener{
                     Horus::PREFIX . "§c You were banned from the server ! \n" .
                     TextFormat::AQUA . "Reason: {$entry->getReason()} \n\n
                     Expires:" . is_null($entry->getExpires()) != null ? $entry->getExpires()->format("m/d/y h:i A T") : "Never"
+                );
+            }
+        }
+    }
+
+    public function sendPacket(DataPacketSendEvent $event): void {
+        foreach($event->getPackets() as $packet) {
+            if ($packet instanceof StartGamePacket) {
+                $packet->playerMovementSettings = new PlayerMovementSettings(
+                    PlayerMovementType::SERVER_AUTHORITATIVE_V2_REWIND,
+                    40,
+                    false
                 );
             }
         }

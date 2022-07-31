@@ -14,8 +14,13 @@ class Session extends Utils {
     private Player $player;
     public array|int $checkViolations = [];
 
+    //AutoClicker
     public int $cps = 0;
     public array $clicks = [];
+
+    //KillAura
+    public Player $lastEntityHit;
+    public int $lastAttackTick;
 
     public function __construct(Player $player) {
         $this->player = $player;
@@ -54,5 +59,10 @@ class Session extends Utils {
         $this->cps = count(array_filter($this->clicks, function (float $t) use ($time): bool {
             return ($time - $t) <= 1;
         }));
+    }
+
+    public function setAttackData(Player $player, int $tick) : void {
+        $this->lastEntityHit = $player;
+        $this->lastAttackTick = $tick;
     }
 }

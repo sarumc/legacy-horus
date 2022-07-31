@@ -32,7 +32,7 @@ class ConnectionListener extends Utils implements Listener{
         $this->getHorus()->getSessionManager()->openSession($player);
 
         $this->getHorus()->getLogger()->info(TextFormat::YELLOW. "Horus is watching {$player->getName()}");
-        $event->setJoinMessage("");
+        //$event->setJoinMessage("");
     }
 
     public function onQuit(PlayerQuitEvent $event) : void {
@@ -40,6 +40,6 @@ class ConnectionListener extends Utils implements Listener{
         $this->getHorus()->getSessionManager()->closeSession($player);
 
         $this->getHorus()->getLogger()->info(TextFormat::YELLOW. "Horus isn't watching {$player->getName()} anymore");
-        $event->setQuitMessage("");
+        //$event->setQuitMessage("");
     }
 }

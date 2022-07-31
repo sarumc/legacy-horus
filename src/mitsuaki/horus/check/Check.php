@@ -37,7 +37,7 @@ abstract class Check extends Utils {
         }
 
         $session->checkViolations[$this->getName()]++;
-        $session->sendToastMessage("Horus detections", "You gain one violations, please turn off your cheat, or you'll be ban.");
+        //$session->sendPopUp("Horus detections", "You gain one violations, please turn off your cheat, or you'll be ban.");
 
         if($session->checkViolations[$this->getName()] < $this->getMaxViolations()) {
             if($this->getConfig()->get("webhook")["alerts"]) {

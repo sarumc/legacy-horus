@@ -9,18 +9,20 @@ use mitsuaki\horus\listener\ConnectionListener;
 use mitsuaki\horus\listener\PlayerListener;
 use mitsuaki\horus\session\SessionManager;
 use pocketmine\plugin\PluginBase;
+use pocketmine\utils\SingletonTrait;
 use pocketmine\utils\TextFormat;
 
 final class Horus extends PluginBase {
+    use SingletonTrait;
 
-    public static self $instance;
     private SessionManager $sessionMgr;
     private CheckManager $checkMgr;
 
     public const PREFIX = "§7(§eHorus§7) §l» §r";
 
     public function onLoad() : void {
-        self::$instance = $this;
+        self::setInstance($this);
+
         $this->sessionMgr = new SessionManager($this);
         $this->checkMgr = new CheckManager();
     }
@@ -36,10 +38,6 @@ final class Horus extends PluginBase {
 
     public function hasGoodTps() : bool {
         return $this->getServer()->getTicksPerSecondAverage() > 19.0;
-    }
-
-    public static function getInstance() : self {
-        return self::$instance;
     }
 
     public function getSessionManager() : SessionManager {

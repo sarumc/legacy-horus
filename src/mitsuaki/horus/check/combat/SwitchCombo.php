@@ -7,12 +7,9 @@ namespace mitsuaki\horus\check\combat;
 use mitsuaki\horus\check\Check;
 use mitsuaki\horus\Horus;
 use mitsuaki\horus\session\Session;
-use pocketmine\event\entity\EntityDamageByChildEntityEvent;
-use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\event\Event;
 use pocketmine\network\mcpe\protocol\DataPacket;
-use pocketmine\player\Player;
 
 class SwitchCombo extends Check {
 
@@ -20,11 +17,7 @@ class SwitchCombo extends Check {
         parent::__construct("Check if the player do switch combo");
     }
 
-    public function getMaxViolations() : int {
-        return 3;
-    }
-
-    public function checkEvent(Session $session, Event $event) : void {
+    public function onEvent(Session $session, Event $event) : void {
         $player = $session->getPlayer();
 
         if($event instanceof EntityDamageEvent) {
@@ -35,6 +28,5 @@ class SwitchCombo extends Check {
         }
     }
 
-    public function checkClientPacket(Session $session, DataPacket $packet) : void {}
-    public function checkServerPacket(Session $session, DataPacket $packet) : void {}
+    public function onPacket(Session $session, DataPacket $packet) : void {}
 }

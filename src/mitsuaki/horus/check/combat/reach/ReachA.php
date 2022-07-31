@@ -6,6 +6,7 @@ namespace mitsuaki\horus\check\combat\reach;
 
 use mitsuaki\horus\check\Check;
 use mitsuaki\horus\session\Session;
+use mitsuaki\horus\utils\MathsUtils;
 use pocketmine\event\entity\EntityDamageByChildEntityEvent;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDamageEvent;
@@ -35,15 +36,9 @@ class ReachA extends Check {
         if($event instanceof EntityDamageByChildEntityEvent) return;
         if($atk->isCreative()) return;
 
-        if($atk->getPosition()->distance($vic->getPosition()) > $this->getAllowedDistance($atk)) {
+        if($atk->getPosition()->distance($vic->getPosition()) > (new MathsUtils())->getAllowedDistance($atk)) {
             $this->fail($session);
         }
-    }
-
-    public function getAllowedDistance(Player $damager): float {
-        $projected = $damager->isOnGround() ? 4 : 6.2;
-
-        return ($damager->getNetworkSession()->getPing() * 0.010) + $projected;
     }
 
     public function checkClientPacket(Session $session, DataPacket $packet) : void {}

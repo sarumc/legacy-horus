@@ -20,11 +20,7 @@ class ReachA extends Check {
         parent::__construct("Checks if the player range attack exceeds a limit following by is ping etc...");
     }
 
-    public function getMaxViolations() : int {
-        return 3;
-    }
-
-    public function checkEvent(Session $session, Event $event) : void {
+    public function onEvent(Session $session, Event $event) : void {
         if(!$event instanceof EntityDamageEvent) return;
         if(!$event instanceof EntityDamageByEntityEvent) return;
 
@@ -41,6 +37,5 @@ class ReachA extends Check {
         }
     }
 
-    public function checkClientPacket(Session $session, DataPacket $packet) : void {}
-    public function checkServerPacket(Session $session, DataPacket $packet) : void {}
+    public function onPacket(Session $session, DataPacket $packet) : void {}
 }

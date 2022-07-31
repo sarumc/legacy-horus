@@ -6,3 +6,32 @@ webhook:
   alerts: true
   bans: true
   url: "https://discord.com/api/webhooks/999614363226869852/t1ReEuT82rLxLWncGp1vXun4gyV0YdkFgo79YmastFr0qjhoQELTxPxo3YAu1WwjX356"
+
+detections:
+  AutoClickerA:
+    enabled: true
+    max_vl: 15
+    punishment_type: "ban"
+
+  ReachA:
+    enabled: true
+    max_vl: 3
+    punishment_type: "ban"
+
+  ReachB:
+    enabled: true
+    max_vl: 3
+    punishment_type: "ban"
+
+  SwitchCombo:
+    enabled: true
+    max_vl: 5
+    punishment_type: "kick"
+
+  ChatFilter:
+    enabled: true
+    max_vl: 10
+    punishment_type: "kick"
+
+  Xray:
+    enabled: true

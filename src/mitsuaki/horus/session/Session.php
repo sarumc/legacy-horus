@@ -14,7 +14,7 @@ class Session extends Utils {
     private Player $player;
     public array|int $checkViolations = [];
 
-    // Data : ToDo --> Move into processors
+    public int $cps = 0;
     public array $clicks = [];
 
     public function __construct(Player $player) {
@@ -35,14 +35,24 @@ class Session extends Utils {
 
     public function checkPotentialCheat($data) : void {
         foreach($this->getHorus()->getCheckManager()->getAllCheck() as $check) {
-            if($data instanceof Event) {
-                $check->checkEvent($this, $data);
-            }
+            if($check->isEnabled()) {
+                if($data instanceof Event) {
+                    $check->onEvent($this, $data);
+                }
 
-            if($data instanceof DataPacket) {
-                $check->checkClientPacket($this, $data);
-                $check->checkServerPacket($this, $data);
+                if($data instanceof DataPacket) {
+                    $check->onPacket($this, $data);
+                }
             }
         }
+    }
+
+    public function addCps(): void {
+        $time = microtime(true);
+        array_unshift($this->clicks, $time);
+
+        $this->cps = count(array_filter($this->clicks, function (float $t) use ($time): bool {
+            return ($time - $t) <= 1;
+        }));
     }
 }

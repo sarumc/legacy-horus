@@ -11,18 +11,10 @@ use pocketmine\player\Player;
 
 class Session extends Utils {
 
-    private Player $player;
-    public array|int $checkViolations = [];
+    public Player $player, $lastEntityHit;
+    public array|int $checkViolations, $clicks = [];
 
-    //AutoClicker
-    public int $cps = 0;
-    public array $clicks = [];
-
-    //KillAura
-    public Player $lastEntityHit;
-    public int $lastAttackTick;
-
-    //Aim
+    public int $cps, $lastAttackTick = 0;
     public array $pitchMatch = [];
 
     public function __construct(Player $player) {
@@ -53,6 +45,12 @@ class Session extends Utils {
                 }
             }
         }
+    }
+
+    public function getAllowedDistance(): float {
+        $projected = $this->getPlayer()->isOnGround() ? 4 : 6.2;
+
+        return ($this->getPing() * 0.010) + $projected;
     }
 
     public function addCps(): void {

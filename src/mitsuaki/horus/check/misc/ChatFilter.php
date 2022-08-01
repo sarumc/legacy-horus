@@ -19,7 +19,7 @@ class ChatFilter extends Check {
 
     public function onEvent(Session $session, Event $event) : void {
         if($event instanceof PlayerChatEvent) {
-            if((new ChatUtils())->checkMessage($session->getPlayer(), $event->getMessage())) {
+            if(!(new ChatUtils)->checkMessage($session->getPlayer(), $event->getMessage())) {
                 $event->cancel();
             }
         }

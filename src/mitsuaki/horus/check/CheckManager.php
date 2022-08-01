@@ -12,7 +12,6 @@ use mitsuaki\horus\check\combat\reach\ReachA;
 use mitsuaki\horus\check\combat\reach\ReachB;
 use mitsuaki\horus\check\combat\SwitchCombo;
 use mitsuaki\horus\check\misc\ChatFilter;
-use mitsuaki\horus\check\misc\Xray;
 use mitsuaki\horus\utils\Utils;
 
 final class CheckManager extends Utils {
@@ -36,7 +35,6 @@ final class CheckManager extends Utils {
 
         //misc checks
         $this->checks["ChatFilter"] = new ChatFilter();
-        $this->checks["Xray"] = new Xray();
     }
 
     public function getAllCheck() : array {

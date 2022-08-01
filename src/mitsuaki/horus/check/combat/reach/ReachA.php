@@ -32,7 +32,7 @@ class ReachA extends Check {
         if($event instanceof EntityDamageByChildEntityEvent) return;
         if($atk->isCreative()) return;
 
-        if($atk->getPosition()->distance($vic->getPosition()) > (new MathsUtils())->getAllowedDistance($atk)) {
+        if($atk->getPosition()->distance($vic->getPosition()) > $session->getAllowedDistance($atk)) {
             $this->fail($session);
         }
     }

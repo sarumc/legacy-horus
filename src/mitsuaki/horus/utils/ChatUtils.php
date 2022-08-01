@@ -10,10 +10,7 @@ use pocketmine\player\Player;
 final class ChatUtils extends Utils {
     
     private static array $cooldown = [];
-    public static array $msgLogs = [];
-    public static array $lastPlayer = [];
 
-    public static bool $chat = true;
     public static array $list = [
         "fdp",
         "niquer",
@@ -88,7 +85,7 @@ final class ChatUtils extends Utils {
      * @return bool
      */
     public function checkMessage(Player $player, string $message) : bool {
-        $name = $player instanceof Player ? $player->getDisplayName() : $player->getName();
+        $name = $player->getName();
         $message = str_replace(" ", "", $message);
 
         if(!$player->getServer()->isOp($player->getName()) || !$player->hasPermission("bypass.chat")) {
@@ -132,22 +129,6 @@ final class ChatUtils extends Utils {
             }
         }
 
-        /*if (Mute::exists($player->getUniqueId()->toString())) {
-            if (Mute::get($player->getUniqueId()->toString())[1] !== "indefinite" && strtotime("now") >= (int)Mute::get($player->getUniqueId()->toString())[1]) {
-                Mute::del($player->getUniqueId()->toString());
-            } else {
-                $player->sendMessage(Horus::PREFIX . "You are mute !");
-                return false;
-            }
-        }*/
-
-        if(!$player->getServer()->isOp($player->getName())) {
-            if(self::$chat === false) {
-                $player->sendMessage(Horus::PREFIX . "The chat is desativate !");
-                return false;
-            }
-        }
-
         try {
             self::$cooldown[$name] = time();
             self::$cooldown[$name] = self::$cooldown[$name] + 3;
@@ -167,7 +148,6 @@ final class ChatUtils extends Utils {
      */
     public function countUppercaseChars(string $string) : int {
         preg_match_all("/[A-Z]/", $string, $matches);
-
         return count($matches[0]);
     }
 
@@ -183,9 +163,7 @@ final class ChatUtils extends Utils {
             if ($res !== false) {
                 $link = str_replace(["http://","www.","https://", ".gg", "discord.gg/"], "", $link);
                 $domain = explode(".", explode("/", $link)[0]);
-                if (count($domain) <= 3 && count($domain) > 0) {
-                    return true;
-                }
+                if (count($domain) <= 3 && count($domain) > 0) return true;
                 break;
             }
         }

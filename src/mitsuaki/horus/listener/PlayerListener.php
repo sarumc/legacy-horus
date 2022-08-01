@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace mitsuaki\horus\listener;
 
-use mitsuaki\horus\ACPlayer;
 use mitsuaki\horus\utils\Utils;
-use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerChatEvent;
-use pocketmine\event\player\PlayerCreationEvent;
 use pocketmine\event\server\DataPacketReceiveEvent;
 use pocketmine\player\Player;
 

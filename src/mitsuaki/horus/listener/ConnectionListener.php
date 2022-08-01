@@ -22,7 +22,7 @@ class ConnectionListener extends Utils implements Listener{
     public function onPreLogin(PlayerPreLoginEvent $event) : void {
         foreach(Server::getInstance()->getNameBans()->getEntries() as $entry) {
             if($entry->getSource() === "Horus" && $entry->getName() === $event->getPlayerInfo()->getUsername()) {
-                $event->setKickReason(PlayerPreLoginEvent::KICK_REASON_PLUGIN, /* 0x0 */
+                $event->setKickReason(PlayerPreLoginEvent::KICK_REASON_PLUGIN,
                     Horus::PREFIX . "§c You were banned from the server ! \n" .
                     TextFormat::AQUA . "Reason: {$entry->getReason()} \n\n
                     Expires:" . is_null($entry->getExpires()) != null ? $entry->getExpires()->format("m/d/y h:i A T") : "Never"
@@ -48,7 +48,6 @@ class ConnectionListener extends Utils implements Listener{
         $this->getHorus()->getSessionManager()->openSession($player);
 
         $this->getHorus()->getLogger()->info(TextFormat::YELLOW. "Horus is watching {$player->getName()}");
-        //$event->setJoinMessage("");
     }
 
     public function onQuit(PlayerQuitEvent $event) : void {
@@ -56,6 +55,5 @@ class ConnectionListener extends Utils implements Listener{
         $this->getHorus()->getSessionManager()->closeSession($player);
 
         $this->getHorus()->getLogger()->info(TextFormat::YELLOW. "Horus isn't watching {$player->getName()} anymore");
-        //$event->setQuitMessage("");
     }
 }

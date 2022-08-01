@@ -63,34 +63,34 @@ abstract class Check extends Utils {
                 Horus::getInstance()->getScheduler()->scheduleRepeatingTask(new ClosureTask(function() use($session) : void {
                     $this->getServer()->getNameBans()->addBan($session->getName(), "Unfair Advantage ({$this->getName()})", (new \DateTime("now"))->modify("+30 day"));
                     $session->getPlayer()->kick(Horus::PREFIX . "§fYou've been banned from the network §fby §cHorus §ffor §cUnfair Advantage\n[Check] §7§l» §r{$this->getName()}\n§c[Duration] §7§l» §r30d");
-
-                    if($this->getConfig()->get("webhook")["bans"] && $session->getPlayer()->isOnline()) {
-                        $msg = new Message();
-                        $msg->setUsername("Horus");
-                        $msg->setContent("You just lacked a ban, shitty staff...");
-                        $msg->setAvatarURL("https://media.discordapp.net/attachments/988895932160565338/1000372303676317756/logo.png?width=612&height=609");
-
-                        $embed = new Embed();
-                        $embed->setTitle($session->getName() . " has been banned by {$this->getName()} check");
-                        $embed->setDescription("**Violations:** {$session->checkViolations[$this->getName()]}\n\n**Latency:** {$session->getPing()}\n\n**Mod:** Horus\n\n**Duration:** 30d");
-                        $embed->setColor(16064030);
-                        $embed->setFooter("Horus", "https://media.discordapp.net/attachments/988895932160565338/1000372303676317756/logo.png?width=612&height=609");
-                        $embed->setTimestamp(new \DateTime("now"));
-
-                        $msg->addEmbed($embed);
-                        (new Discord($this->getConfig()->get("webhook")["url"]))->sendWebHook($msg);
-                    }
-
-                    $session->checkViolations[$this->getName()] = 0;
-                    $this->getServer()->broadcastMessage(Horus::PREFIX . "§b{$session->getName()} §fhas been banned from the network for §c30d §fby §cHorus §ffor §cUnfair Advantage");
                 }), 5);
+
+                if($this->getConfig()->get("webhook")["bans"] && $session->getPlayer()->isOnline()) {
+                    $msg = new Message();
+                    $msg->setUsername("Horus");
+                    $msg->setContent("You just lacked a ban, shitty staff...");
+                    $msg->setAvatarURL("https://media.discordapp.net/attachments/988895932160565338/1000372303676317756/logo.png?width=612&height=609");
+
+                    $embed = new Embed();
+                    $embed->setTitle($session->getName() . " has been banned by {$this->getName()} check");
+                    $embed->setDescription("**Violations:** {$session->checkViolations[$this->getName()]}\n\n**Mod:** Horus\n\n**Duration:** 30d");
+                    $embed->setColor(16064030);
+                    $embed->setFooter("Horus", "https://media.discordapp.net/attachments/988895932160565338/1000372303676317756/logo.png?width=612&height=609");
+                    $embed->setTimestamp(new \DateTime("now"));
+
+                    $msg->addEmbed($embed);
+                    (new Discord($this->getConfig()->get("webhook")["url"]))->sendWebHook($msg);
+                }
+
+                $session->checkViolations[$this->getName()] = 0;
+                $this->getServer()->broadcastMessage(Horus::PREFIX . "§b{$session->getName()} §fhas been banned from the network for §c30d §fby §cHorus §ffor §cUnfair Advantage");
 
             } else if($this->getOption("punishment_type", "kick")) {
                 Horus::getInstance()->getScheduler()->scheduleRepeatingTask(new ClosureTask(function() use($session) : void {
                     $session->getPlayer()->kick(Horus::PREFIX . "§fYou've been kick from the network §fby §cHorus §ffor §cUnfair Advantage\n[Check] §7§l» §r{$this->getName()}\n§c[Duration] §7§l» §r30d");
-
-                    $session->checkViolations[$this->getName()] = 0;
                 }), 5);
+
+                $session->checkViolations[$this->getName()] = 0;
             }
         }
     }

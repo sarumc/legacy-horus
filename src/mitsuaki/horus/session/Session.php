@@ -12,7 +12,7 @@ use pocketmine\player\Player;
 class Session extends Utils {
 
     public Player $player, $lastEntityHit;
-    public array|int $checkViolations, $clicks = [];
+    public array $checkViolations, $clicks = [];
 
     public int $cps, $lastAttackTick = 0;
     public array $pitchMatch = [];
@@ -60,10 +60,5 @@ class Session extends Utils {
         $this->cps = count(array_filter($this->clicks, function (float $t) use ($time): bool {
             return ($time - $t) <= 1;
         }));
-    }
-
-    public function setAttackData(Player $player, int $tick) : void {
-        $this->lastEntityHit = $player;
-        $this->lastAttackTick = $tick;
     }
 }

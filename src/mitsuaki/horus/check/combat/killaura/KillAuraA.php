@@ -13,11 +13,10 @@ use pocketmine\event\Event;
 use pocketmine\network\mcpe\protocol\DataPacket;
 use pocketmine\player\Player;
 
-
 class KillAuraA extends Check {
 
     public function __construct() {
-        parent::__construct("");
+        parent::__construct("Check if player attacks aura is suspicious...");
     }
 
     public function onEvent(Session $session, Event $event) : void {

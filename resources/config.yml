@@ -42,7 +42,3 @@ detections:
     enabled: true
     max_vl: 10
     punishment_type: "kick"
-
-  # doesn't really work well
-  Xray:
-    enabled: false

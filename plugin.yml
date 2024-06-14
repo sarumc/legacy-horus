@@ -1,10 +1,5 @@
-name: Horus
-main: mitsuaki\horus\Horus
+name: anticheat
+main: saru\horus\Horus
 
 version: 0.1.0
-description: ""
-
-api: [4.0.0]
-
-author: Mitsuaki
-website: "https://github.com/Mitsuaaki"
+api: [5.0.0]

@@ -7,6 +7,8 @@ namespace saru\horus;
 use pocketmine\utils\SingletonTrait;
 use saru\core\Core;
 use saru\horus\check\CheckManager;
+use saru\horus\listener\PlayerListener;
+use saru\horus\listener\SessionListener;
 use saru\horus\session\PlayerSessionManager;
 
 final class Horus extends Core {
@@ -22,7 +24,8 @@ final class Horus extends Core {
     }
 
     public function onEnable() : void {
-
+        $this->getServer()->getPluginManager()->registerEvents(new SessionListener(), $this);
+        $this->getServer()->getPluginManager()->registerEvents(new PlayerListener(), $this);
     }
 
     public function getSessionManager() : PlayerSessionManager{

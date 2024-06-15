@@ -16,7 +16,7 @@ use saru\horus\session\PlayerSession;
 class AutoClickerA extends Check {
 
     public function __construct() {
-        parent::__construct("Checks if the player cps exceeds a certain limit.");
+        parent::__construct("Amount of clicks per second goes above a defined limit");
     }
 
     public function getMaxViolations(): int {

@@ -38,16 +38,16 @@ class AutoClickerE extends Check {
     }
 
     private function checkStability(PlayerSession $session): void {
-        $session->addCps();
-        $session->clicks[] = $session->cps;
+        $session->clickData->addCps();
+        $session->clickData->getClicks()[] = $session->clickData->cps;
 
-        if (count($session->clicks) > 10) {
-            array_shift($session->clicks);
+        if (count($session->clickData->getClicks()) > 10) {
+            array_shift($session->clickData->getClicks());
         }
 
-        if (count($session->clicks) == 10) {
-            $mean = array_sum($session->clicks) / 10;
-            $variance = array_sum(array_map(fn($cps) => pow($cps - $mean, 2), $session->clicks)) / 10;
+        if (count($session->clickData->getClicks()) == 10) {
+            $mean = array_sum($session->clickData->getClicks()) / 10;
+            $variance = array_sum(array_map(fn($cps) => pow($cps - $mean, 2), $session->clickData->getClicks())) / 10;
 
             if ($variance < 2) {
                 $this->fail($session);

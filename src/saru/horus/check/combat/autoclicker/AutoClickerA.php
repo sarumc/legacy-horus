@@ -29,12 +29,12 @@ class AutoClickerA extends Check {
         if($packet instanceof InventoryTransactionPacket) {
             if ($packet->trData instanceof UseItemOnEntityTransactionData) {
                 if ($packet->trData->getActionType() === UseItemOnEntityTransactionData::ACTION_ATTACK) {
-                    $session->addCps(); if($session->cps > 20) $this->fail($session);
+                    $session->clickData->addCps(); if($session->clickData->getCps() > 20) $this->fail($session);
                 }
             }
 
         } else if (($packet instanceof LevelSoundEventPacket && $packet->sound === LevelSoundEvent::ATTACK_NODAMAGE)) {
-            $session->addCps(); if($session->cps > 20) $this->fail($session);
+            $session->clickData->addCps(); if($session->clickData->getCps() > 20) $this->fail($session);
         }
     }
 }

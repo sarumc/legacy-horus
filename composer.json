@@ -1,0 +1,19 @@
+{
+    "name": "saru-mc/ac",
+    "description": "The anticheat of SaruMC network",
+    "require": {
+        "phpro/grumphp": "^2.6"
+    },
+    "license": "GPL-3.0",
+    "authors": [
+        {
+            "name": "mitsuaaki",
+            "email": "alexis.dauge@etu.u-bordeaux.fr"
+        }
+    ],
+    "config": {
+        "allow-plugins": {
+            "phpro/grumphp": true
+        }
+    }
+}

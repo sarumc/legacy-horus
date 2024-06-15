@@ -12,7 +12,7 @@ use pocketmine\network\mcpe\protocol\DataPacket;
 use saru\core\player\SPlayer;
 use saru\horus\check\Check;
 use saru\horus\session\PlayerSession;
-use saru\horus\utils\Maths;
+use saru\horus\utils\MathUtils;
 
 final class ReachB extends Check {
 
@@ -44,7 +44,7 @@ final class ReachB extends Check {
         $range = hypot($atkL->getX() - $vicL->getX(), $atkL->getZ() - $vicL->getZ());
 
         if($range > 6.5) return;
-        if(!$vic->isSprinting() || Maths::getDistanceBetweenAngles($atkL->getYaw(), $vicL->getYaw()) < 90.0) $threshold += 0.5;
+        if(!$vic->isSprinting() || MathUtils::getDistanceBetweenAngles($atkL->getYaw(), $vicL->getYaw()) < 90.0) $threshold += 0.5;
 
         if($range > $threshold) $this->fail($session);
     }

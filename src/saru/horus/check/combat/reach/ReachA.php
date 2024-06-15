@@ -12,7 +12,7 @@ use pocketmine\network\mcpe\protocol\DataPacket;
 use saru\core\player\SPlayer;
 use saru\horus\check\Check;
 use saru\horus\session\PlayerSession;
-use saru\horus\utils\Maths;
+use saru\horus\utils\MathUtils;
 
 final class ReachA extends Check {
 
@@ -36,7 +36,7 @@ final class ReachA extends Check {
         if($event instanceof EntityDamageByChildEntityEvent) return;
         if($atk->isCreative()) return;
 
-        if($atk->getPosition()->distance($vic->getPosition()) > Maths::getAllowedDistance($atk)) {
+        if($atk->getPosition()->distance($vic->getPosition()) > MathUtils::getAllowedDistance($atk)) {
             $this->fail($session);
         }
     }

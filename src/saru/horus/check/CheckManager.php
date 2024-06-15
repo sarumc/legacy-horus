@@ -4,13 +4,36 @@ declare(strict_types = 1);
 
 namespace saru\horus\check;
 
+use saru\horus\check\combat\autoclicker\AutoClickerA;
+use saru\horus\check\combat\autoclicker\AutoClickerB;
+use saru\horus\check\combat\autoclicker\AutoClickerC;
+use saru\horus\check\combat\autoclicker\AutoClickerD;
+use saru\horus\check\combat\autoclicker\AutoClickerE;
+use saru\horus\check\combat\killaura\KillAuraA;
+use saru\horus\check\combat\killaura\KillAuraB;
+use saru\horus\check\combat\reach\ReachA;
+use saru\horus\check\combat\reach\ReachB;
+use saru\horus\check\misc\ChatFilter;
+
 final class CheckManager {
 
     /** @var Check[] */
     private array $checks = [];
 
     public function __construct() {
+        $this->checks["ReachA"] = new ReachA();
+        $this->checks["ReachB"] = new ReachB();
 
+        $this->checks["KillAuraA"] = new KillAuraA();
+        $this->checks["KillAuraB"] = new KillAuraB();
+
+        $this->checks["AutoClickerA"] = new AutoClickerA();
+        $this->checks["AutoClickerB"] = new AutoClickerB();
+        $this->checks["AutoClickerC"] = new AutoClickerC();
+        $this->checks["AutoClickerD"] = new AutoClickerD();
+        $this->checks["AutoClickerE"] = new AutoClickerE();
+
+        $this->checks["ChatFilter"] = new ChatFilter();
     }
 
     /**

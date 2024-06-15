@@ -17,7 +17,7 @@ use saru\horus\utils\Maths;
 final class ReachB extends Check {
 
     public function __construct() {
-        parent::__construct("Checks if the player range attack exceeds a threshold following by sprint and some maths");
+        parent::__construct("Range attack exceeds a threshold defined by movement and maths");
     }
 
     public function getMaxViolations(): int {

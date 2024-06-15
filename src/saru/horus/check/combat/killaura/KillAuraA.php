@@ -17,7 +17,7 @@ use saru\horus\session\PlayerSession;
 final class KillAuraA extends Check {
 
     public function __construct() {
-        parent::__construct("Check if player attacks aura is suspicious...");
+        parent::__construct("Attacks too many entities in the same tick (1/20 seconds)");
     }
 
     public function getMaxViolations(): int {

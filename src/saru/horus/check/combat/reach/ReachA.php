@@ -17,7 +17,7 @@ use saru\horus\utils\Maths;
 final class ReachA extends Check {
 
     public function __construct() {
-        parent::__construct("Checks if the player range attack exceeds a limit following by is ping etc...");
+        parent::__construct("Range attack exceeds a limit defined by ping and position calculation");
     }
 
     public function getMaxViolations(): int {

@@ -18,7 +18,7 @@ final class KillAuraB extends Check {
     private int $lastSwingTick = 0;
 
     public function __construct() {
-        parent::__construct("Checks if the player is attacking without swing their arm.");
+        parent::__construct("Attacking without swing their arm, common pattern on ToolBox");
     }
 
     public function getMaxViolations(): int {

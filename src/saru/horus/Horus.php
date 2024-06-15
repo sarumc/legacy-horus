@@ -20,6 +20,7 @@ final class Horus extends Core {
     public function onLoad() : void {
         self::setInstance($this);
 
+        $this->checkManager = new CheckManager();
         $this->sessionManager = new PlayerSessionManager($this);
     }
 

@@ -4,21 +4,28 @@ declare(strict_types = 1);
 
 namespace saru\horus\session;
 
+use AllowDynamicProperties;
 use pocketmine\event\Event;
 use pocketmine\network\mcpe\protocol\DataPacket;
 use saru\core\player\SPlayer;
 use saru\horus\Horus;
+use saru\horus\session\data\ClickData;
+use saru\horus\session\data\HitData;
 
 final class PlayerSession {
 
-    public SPlayer $player, $lastEntityHit;
-    public array $checkViolations, $clicks = [];
+    public SPlayer $player;
+    public array $checkViolations;
 
-    public int $cps, $lastAttackTick = 0;
-    public array $pitchMatch = [];
+    public ClickData $clickData;
+    public HitData $hitData;
 
     public function __construct(SPlayer $player) {
         $this->player = $player;
+
+        $this->checkViolations = [];
+        $this->clickData = new ClickData($this);
+        $this->hitData = new HitData($this);
     }
 
     public function check($data): void {
@@ -31,14 +38,5 @@ final class PlayerSession {
                 $check->onPacket($this, $data);
             }
         }
-    }
-
-    public function addCps(): void {
-        $time = microtime(true);
-        array_unshift($this->clicks, $this->player);
-
-        $this->cps = count(array_filter($this->clicks, function (float $t) use ($time): bool {
-            return ($time - $t) <= 1;
-        }));
     }
 }

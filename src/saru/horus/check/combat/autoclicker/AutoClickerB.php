@@ -38,11 +38,11 @@ class AutoClickerB extends Check {
 
     private function checkCps(PlayerSession $session): void {
         $currentTime = time();
-        $session->clicks[] = $currentTime;
+        $session->clickData->getClicks()[] = $currentTime;
 
-        $session->clicks = array_filter($session->clicks, fn($timestamp) => $timestamp > ($currentTime - 10));
+        $session->clickData->clicks = array_filter($session->clickData->clicks, fn($timestamp) => $timestamp > ($currentTime - 10));
 
-        if (count($session->clicks) > 20) {
+        if (count($session->clickData->clicks) > 20) {
             $this->fail($session);
         }
     }

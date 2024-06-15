@@ -42,13 +42,13 @@ class AutoClickerD extends Check {
 
     private function checkRecovery(PlayerSession $session): void {
         $currentTime = time();
-        $session->addCps();
+        $session->clickData->addCps();
 
-        if ($this->lastCps > 0 && ($session->cps > 15) && ($currentTime - $this->lastCpsTime) < 3) {
+        if ($this->lastCps > 0 && ($session->clickData->getCps() > 15) && ($currentTime - $this->lastCpsTime) < 3) {
             $this->fail($session);
         }
 
-        $this->lastCps = $session->cps;
+        $this->lastCps = $session->clickData->getCps();
         $this->lastCpsTime = $currentTime;
     }
 }

@@ -40,10 +40,10 @@ class AutoClickerC extends Check {
     }
 
     private function checkSpike(PlayerSession $session): void {
-        $session->addCps();
-        if ($this->lastCps > 0 && ($session->cps - $this->lastCps) > 10) {
+        $session->clickData->addCps();
+        if ($this->lastCps > 0 && ($session->clickData->getCps() - $this->lastCps) > 10) {
             $this->fail($session);
         }
-        $this->lastCps = $session->cps;
+        $this->lastCps = $session->clickData->getCps();
     }
 }

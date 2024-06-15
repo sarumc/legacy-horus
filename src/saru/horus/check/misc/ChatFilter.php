@@ -9,6 +9,7 @@ use pocketmine\event\player\PlayerChatEvent;
 use pocketmine\network\mcpe\protocol\DataPacket;
 use saru\horus\check\Check;
 use saru\horus\session\PlayerSession;
+use saru\horus\utils\Chat;
 
 final class ChatFilter extends Check {
 
@@ -16,10 +17,14 @@ final class ChatFilter extends Check {
         parent::__construct("Filter the chat..");
     }
 
+    public function getMaxViolations() : int {
+        return 3;
+    }
+
     public function onEvent(PlayerSession $session, Event $event) : void {
         if(!$event instanceof PlayerChatEvent) return;
 
-        if(!Chat::checkMessage($session->getPlayer(), $event->getMessage())) {
+        if(!Chat::checkMessage($session->player, $event->getMessage())) {
             $event->cancel();
         }
     }

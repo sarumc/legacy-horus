@@ -39,4 +39,20 @@ final class PlayerSession {
             }
         }
     }
+
+    public function getPlayer(): SPlayer {
+        return $this->player;
+    }
+
+    public function getCheckViolations(): array {
+        return $this->checkViolations;
+    }
+
+    public function getClickData(): ClickData {
+        return $this->clickData;
+    }
+
+    public function getHitData(): HitData {
+        return $this->hitData;
+    }
 }

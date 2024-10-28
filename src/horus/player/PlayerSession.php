@@ -1,5 +1,24 @@
 <?php
 
+/*
+ *      __   __  _______  ______    __   __  _______
+ *     |  | |  ||       ||    _ |  |  | |  ||       |
+ *     |  |_|  ||   _   ||   | ||  |  | |  ||  _____|
+ *     |       ||  | |  ||   |_||_ |  |_|  || |_____
+ *     |       ||  |_|  ||    __  ||       ||_____  |
+ *     |   _   ||       ||   |  | ||       | _____| |
+ *     |__| |__||_______||___|  |_||_______||_______|
+ *
+ * Project: Horus - Anticheat for PocketMine-MP
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types = 1);
 
 namespace horus\session;
@@ -13,45 +32,45 @@ use pocketmine\player\Player;
 
 final class PlayerSession {
 
-    public Player $player;
-    public array $checkViolations;
+	public Player $player;
+	public array $checkViolations;
 
-    public ClickData $clickData;
-    public HitData $hitData;
+	public ClickData $clickData;
+	public HitData $hitData;
 
-    public function __construct(Player $player) {
-        $this->player = $player;
+	public function __construct(Player $player) {
+		$this->player = $player;
 
-        $this->checkViolations = [];
-        $this->clickData = new ClickData($this);
-        $this->hitData = new HitData($this);
-    }
+		$this->checkViolations = [];
+		$this->clickData = new ClickData($this);
+		$this->hitData = new HitData($this);
+	}
 
-    public function check($data): void {
-        foreach(Horus::getInstance()->getCheckManager()->getChecks() as $check) {
-            if ($data instanceof Event) {
-                $check->onEvent($this, $data);
-            }
+	public function check($data) : void {
+		foreach(Horus::getInstance()->getCheckManager()->getChecks() as $check) {
+			if ($data instanceof Event) {
+				$check->onEvent($this, $data);
+			}
 
-            if ($data instanceof DataPacket) {
-                $check->onPacket($this, $data);
-            }
-        }
-    }
+			if ($data instanceof DataPacket) {
+				$check->onPacket($this, $data);
+			}
+		}
+	}
 
-    public function getPlayer(): Player {
-        return $this->player;
-    }
+	public function getPlayer() : Player {
+		return $this->player;
+	}
 
-    public function getCheckViolations(): array {
-        return $this->checkViolations;
-    }
+	public function getCheckViolations() : array {
+		return $this->checkViolations;
+	}
 
-    public function getClickData(): ClickData {
-        return $this->clickData;
-    }
+	public function getClickData() : ClickData {
+		return $this->clickData;
+	}
 
-    public function getHitData(): HitData {
-        return $this->hitData;
-    }
+	public function getHitData() : HitData {
+		return $this->hitData;
+	}
 }

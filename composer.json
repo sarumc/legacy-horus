@@ -1,0 +1,15 @@
+{
+    "name": "saru/horus",
+    "description": "An autonomous moderator for pocketmine 5.0",
+    "type": "plugin",
+    "require": {
+        "friendsofphp/php-cs-fixer": "^3.64"
+    },
+    "license": "GPL-3.0-latest",
+    "authors": [
+        {
+            "name": "Alexis Daugé",
+            "email": "alexis.dauge2004@gmail.com"
+        }
+    ]
+}

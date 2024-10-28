@@ -7,7 +7,7 @@ on:
 jobs:
   draft:
     name: Create GitHub draft release
-    if: "startsWith(github.event.head_commit.message, 'Release ')"
+    if: "startsWith(github.event.head_commit.message, 'release: ')"
     runs-on: ubuntu-20.04
     strategy:
       fail-fast: false

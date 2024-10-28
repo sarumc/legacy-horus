@@ -5,7 +5,7 @@
     "require": {
         "friendsofphp/php-cs-fixer": "^3.64"
     },
-    "license": "GPL-3.0",
+    "license": "GPL-3.0-or-later",
     "authors": [
         {
             "name": "Alexis Daugé",

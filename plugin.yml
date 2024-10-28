@@ -1,5 +1,5 @@
 name: anticheat
-main: saru\horus\Horus
+main: horus\Horus
 
 version: 0.1.0
 api: [5.0.0]

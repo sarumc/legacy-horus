@@ -63,7 +63,6 @@ jobs:
           path: |
             ${{ github.workspace }}/Horus.phar
             ${{ github.workspace }}/build_info.json
-            ${{ github.workspace }}/docs/
 
       - name: Create draft release
         uses: ncipollo/release-action@v1.14.0

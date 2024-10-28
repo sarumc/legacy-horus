@@ -1,10 +1,7 @@
-<p align="center">
-  <img width="300" height="300" src="https://media.discordapp.net/attachments/988895932160565338/1000372303676317756/logo.png">
-</p>
-
-<p align="center"><b><font size="+16">Horus</font></b></p>
+<p align="center"><img src="https://github.com/user-attachments/assets/56e4947f-1c84-486c-be5f-7105d1fa4264" alt="logo" /></p>
 
 Horus is a private anti-cheat for minecraft bedrock edition servers (use by my own network named Hoku). <br>
+This anticheat was also selled for Valea server which is owned by @xKaOz a really good friend of us.
 
 ## Why « Horus » ?
 

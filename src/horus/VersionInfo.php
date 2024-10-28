@@ -30,6 +30,7 @@ use function trim;
 final class VersionInfo {
 	public const NAME = 'Horus';
 	public const VERSION = '1.0.0';
+	public const IS_DEVELOPMENT_BUILD = true;
 	public const AUTHOR = 'Saru Team';
 
 	private static ?string $gitHash = null;
@@ -47,7 +48,11 @@ final class VersionInfo {
 		return self::AUTHOR;
 	}
 
+	public function getBuildStatus() : string {
+		return self::IS_DEVELOPMENT_BUILD ? "dev" : "prod";
+	}
+
 	public function __toString() : string {
-		return self::NAME . ' v' . self::VERSION . ' (' . self::getGitHash() . ')';
+		return self::NAME . ' v' . self::VERSION . ' (' . self::getGitHash() . ') - ' . $this->getBuildStatus();
 	}
 }

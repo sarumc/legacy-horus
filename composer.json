@@ -6,6 +6,11 @@
         "friendsofphp/php-cs-fixer": "^3.64"
     },
     "license": "GPL-3.0-or-later",
+    "autoload": {
+        "psr-4": {
+            "horus\\": "src/horus/"
+        }
+    },
     "authors": [
         {
             "name": "Alexis Daugé",

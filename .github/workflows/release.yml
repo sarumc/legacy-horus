@@ -40,9 +40,11 @@ jobs:
         run: |
           echo VERSION=$(php -r 'require "vendor/autoload.php"; echo \horus\VersionInfo::VERSION;') >> $GITHUB_OUTPUT
 
+      - name: Install Doxygen
+        run: sudo apt-get update && sudo apt-get install -y doxygen
+
       - name: Generate Doxygen documentation
-        run: |
-          doxygen doxygen/doxygen.conf
+        run: doxygen doxygen/doxygen.conf
 
       - name: Generate build info
         run: |

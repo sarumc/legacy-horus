@@ -38,18 +38,6 @@ use function time;
 final class Chat {
 	private static array $cooldown = [];
 
-	public static array $list = [
-		"fdp", "niquer", "fils de pute", "fils de putte", "pute", "putte",
-		"sale chien", "sombre sac", "gros sac", "connard", "connar",
-		"konnard", "konnar", "connasse", "connase", "enculé", "enculer",
-		"vas te faire enculé", "vas te faire enculer", "va te faire enculé",
-		"va te faire enculer", "grognasse", "pd", "sale pd", "ta mère",
-		"tas mère", "t'as mère", "t'a mère", "t as mère", "t a mère",
-		"ton père", "con", "conne", "sale con", "sale conne", "abruti",
-		"abrutie", "idiot", "idio", "idiots", "débiles ", "debiles",
-		"débile", "debile", "grognasse", "salope"
-	];
-
 	/**
 	 * Check if a message contains any forbidden words
 	 */
@@ -66,7 +54,7 @@ final class Chat {
 		$message = str_replace(" ", "", $message);
 
 		if (!$player->getServer()->isOp($name) && !$player->hasPermission("bypass.chat")) {
-			if (self::contains($message, self::$list)) {
+			if (self::contains($message, Horus::$banwords)) {
 				$player->sendMessage(Horus::PREFIX . "Please be courteous in your messages");
 				return false;
 			}

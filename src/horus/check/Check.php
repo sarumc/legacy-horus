@@ -24,7 +24,7 @@ declare(strict_types = 1);
 namespace horus\check;
 
 use horus\Horus;
-use horus\session\PlayerSession;
+use horus\player\PlayerSession;
 use pocketmine\event\Event;
 use pocketmine\network\mcpe\protocol\DataPacket;
 use pocketmine\scheduler\ClosureTask;

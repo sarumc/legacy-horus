@@ -57,13 +57,13 @@ final class KillAuraA extends Check {
 		if($atk->isCreative()) return;
 
 		$tick = Server::getInstance()->getTick();
-		if($session->lastAttackTick != $tick) {
-			$session->lastAttackTick = $tick;
+		if($session->hitData->lastAttackTick != $tick) {
+			$session->hitData->lastAttackTick = $tick;
 			return;
 		}
 
-		if($session->lastEntityHit !== $vic) $this->fail($session);
-		$session->lastEntityHit = $vic;
+		if($session->hitData->lastEntityHit !== $vic) $this->fail($session);
+		$session->hitData->lastEntityHit = $vic;
 	}
 
 	public function onPacket(PlayerSession $session, DataPacket $packet) : void {}

@@ -24,7 +24,7 @@ declare(strict_types = 1);
 namespace horus\check\combat\reach;
 
 use horus\check\Check;
-use horus\session\PlayerSession;
+use horus\player\PlayerSession;
 use horus\utils\MathUtils;
 use pocketmine\event\entity\EntityDamageByChildEntityEvent;
 use pocketmine\event\entity\EntityDamageByEntityEvent;

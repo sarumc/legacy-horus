@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace horus\check\combat\killaura;
 
 use horus\check\Check;
-use horus\session\PlayerSession;
+use horus\player\PlayerSession;
 use pocketmine\event\Event;
 use pocketmine\network\mcpe\protocol\AnimatePacket;
 use pocketmine\network\mcpe\protocol\DataPacket;

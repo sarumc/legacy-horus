@@ -29,6 +29,7 @@ use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerChatEvent;
 use pocketmine\event\server\DataPacketReceiveEvent;
 use pocketmine\player\Player;
+use saru\core\player\CustomPlayer;
 use function is_null;
 
 class PlayerListener implements Listener {
@@ -46,7 +47,7 @@ class PlayerListener implements Listener {
 	}
 
 	private function handleEvent($player, $event) : void {
-		if (!$player instanceof Player) return;
+		if (!$player instanceof CustomPlayer) return;
 
 		$session = Horus::getInstance()->getSessionManager()->getSession($player);
 		if (is_null($session)) return;

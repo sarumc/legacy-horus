@@ -35,7 +35,7 @@ use function sqrt;
 
 final class MathUtils {
 
-	private const VARIANCE_THRESHOLD = 1e-10;
+	private const float VARIANCE_THRESHOLD = 1e-10;
 
 	/**
 	 * Calculates the allowed distance based on the player's ping and whether they are on ground.

@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace horus;
 
 use horus\check\CheckManager;
+use horus\command\CommandLoader;
 use horus\listener\PlayerListener;
 use horus\listener\SessionListener;
 use horus\player\PlayerSessionManager;
@@ -53,8 +54,6 @@ final class Horus extends PluginBase {
 		$directoryPath = __DIR__ . "/../../resources/";
 		$filePath = $directoryPath . "banwords.txt";
 
-		// Chargement synchrone immédiat
-		// On laisse la TASK faire son taff ensuite toutes les 24h
 		if (file_exists($filePath)) {
 			$content = file_get_contents($filePath);
 			Horus::$banwords = array_filter(array_map('trim', explode("\n", $content)));
@@ -82,8 +81,7 @@ final class Horus extends PluginBase {
 			}, 1728000 // Once every 24 hours (20 ticks/sec * 60 sec * 60 min * 24 hr)
 		);
 
-		$this->getLogger()->info(print_r(Horus::$banwords, true));
-
+		CommandLoader::loadCommands($this);
 		$this->getServer()->getPluginManager()->registerEvents(new SessionListener(), $this);
 		$this->getServer()->getPluginManager()->registerEvents(new PlayerListener(), $this);
 	}

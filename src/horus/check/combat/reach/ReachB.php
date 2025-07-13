@@ -31,7 +31,7 @@ use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\event\Event;
 use pocketmine\network\mcpe\protocol\DataPacket;
-use pocketmine\player\Player;
+use saru\core\player\CustomPlayer;
 use function hypot;
 
 final class ReachB extends Check {
@@ -51,8 +51,8 @@ final class ReachB extends Check {
 		$atk = $event->getDamager();
 		$vic = $event->getEntity();
 
-		if(!$atk instanceof Player) return;
-		if(!$vic instanceof Player) return;
+		if(!$atk instanceof CustomPlayer) return;
+		if(!$vic instanceof CustomPlayer) return;
 
 		if($event instanceof EntityDamageByChildEntityEvent) return;
 		if($atk->isCreative()) return;

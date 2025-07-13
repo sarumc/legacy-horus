@@ -24,18 +24,18 @@ declare(strict_types = 1);
 namespace horus\player\data;
 
 use horus\player\PlayerData;
-use pocketmine\player\Player;
+use saru\core\player\CustomPlayer;
 
 class HitData extends PlayerData {
 
 	public int $lastAttackTick = 0;
-	public Player $lastEntityHit;
+	public CustomPlayer $lastEntityHit;
 
 	public function getLastAttackTick() : int {
 		return $this->lastAttackTick;
 	}
 
-	public function lastEntityHit() : Player {
+	public function lastEntityHit() : CustomPlayer {
 		return $this->lastEntityHit;
 	}
 }

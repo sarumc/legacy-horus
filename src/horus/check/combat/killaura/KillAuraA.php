@@ -32,6 +32,7 @@ use pocketmine\event\Event;
 use pocketmine\network\mcpe\protocol\DataPacket;
 use pocketmine\player\Player;
 use pocketmine\Server;
+use saru\core\player\CustomPlayer;
 
 final class KillAuraA extends Check {
 
@@ -50,8 +51,8 @@ final class KillAuraA extends Check {
 		$atk = $event->getDamager();
 		$vic = $event->getEntity();
 
-		if(!$atk instanceof Player) return;
-		if(!$vic instanceof Player) return;
+		if(!$atk instanceof CustomPlayer) return;
+		if(!$vic instanceof CustomPlayer) return;
 
 		if($event instanceof EntityDamageByChildEntityEvent) return;
 		if($atk->isCreative()) return;

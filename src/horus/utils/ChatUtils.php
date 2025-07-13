@@ -25,6 +25,8 @@ namespace horus\utils;
 
 use horus\Horus;
 use pocketmine\player\Player;
+use saru\core\Core;
+use saru\core\player\CustomPlayer;
 use function count;
 use function explode;
 use function in_array;
@@ -35,26 +37,49 @@ use function strlen;
 use function strtolower;
 use function time;
 
-final class Chat {
+final class ChatUtils {
+
 	private static array $cooldown = [];
+	public static array $lastPlayer = [];
 
 	/**
-	 * Check if a message contains any forbidden words
+	 * Checks whether the given word is listed as a banned word.
+	 *
+	 * @param string $word The word to check against the list of banned words.
+	 * @return bool Returns true if the word is a banned word; false otherwise.
 	 */
-	public static function contains(string $string, array $contains) : bool {
-		$lowercaseString = strtolower($string);
-		return in_array($lowercaseString, $contains, true);
+	public static function isBanword(string $word) : bool {
+		$banWords = Horus::$banwords;
+		return in_array(strtolower($word), array_map('strtolower', $banWords), true);
+	}
+
+	/**
+	 * Checks whether a message contains any banned word.
+	 *
+	 * @param string $message The message to scan.
+	 * @return bool Returns true if the message contains at least one banned word; false otherwise.
+	 */
+	public static function containsBanword(string $message): bool {
+		// Split message into words (basic split on whitespace and punctuation)
+		$words = preg_split('/[\s\W]+/', $message, -1, PREG_SPLIT_NO_EMPTY);
+
+		foreach ($words as $word) {
+			if (self::isBanword($word)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
 	 * Check player message for various rules
 	 */
-	public static function checkMessage(Player $player, string $message) : bool {
+	public static function checkMessage(CustomPlayer $player, string $message) : bool {
 		$name = $player->getName();
 		$message = str_replace(" ", "", $message);
 
 		if (!$player->getServer()->isOp($name) && !$player->hasPermission("bypass.chat")) {
-			if (self::contains($message, Horus::$banwords)) {
+			if (self::containsBanword($message)) {
 				$player->sendMessage(Horus::PREFIX . "Please be courteous in your messages");
 				return false;
 			}
@@ -72,6 +97,11 @@ final class Chat {
 
 			if (self::isURL($message)) {
 				$player->sendMessage(Horus::PREFIX . "Don't send link here please");
+				return false;
+			}
+
+			if ($player->isMute()) {
+				$player->sendMessage(Horus::PREFIX . "You are mute");
 				return false;
 			}
 		}

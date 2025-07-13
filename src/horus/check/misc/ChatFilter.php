@@ -26,6 +26,7 @@ namespace horus\check\misc;
 use horus\check\Check;
 use horus\player\PlayerSession;
 use horus\utils\Chat;
+use horus\utils\ChatUtils;
 use pocketmine\event\Event;
 use pocketmine\event\player\PlayerChatEvent;
 use pocketmine\network\mcpe\protocol\DataPacket;
@@ -43,7 +44,7 @@ final class ChatFilter extends Check {
 	public function onEvent(PlayerSession $session, Event $event) : void {
 		if(!$event instanceof PlayerChatEvent) return;
 
-		if(!Chat::checkMessage($session->player, $event->getMessage())) {
+		if(!ChatUtils::checkMessage($session->player, $event->getMessage())) {
 			$event->cancel();
 		}
 	}

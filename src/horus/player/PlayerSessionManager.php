@@ -24,7 +24,7 @@ declare(strict_types = 1);
 namespace horus\player;
 
 use horus\Horus;
-use pocketmine\player\Player;
+use saru\core\player\CustomPlayer;
 use function spl_object_hash;
 
 final class PlayerSessionManager {
@@ -39,10 +39,10 @@ final class PlayerSessionManager {
 	/**
 	 * Retrieves a PlayerSession object by a given player.
 	 *
-	 * @param Player $player The given player object.
+	 * @param CustomPlayer $player The given player object.
 	 * @return PlayerSession|null The PlayerSession that corresponding to the given player.
 	 */
-	public function getSession(Player $player) : ?PlayerSession {
+	public function getSession(CustomPlayer $player) : ?PlayerSession {
 		return $this->sessions[spl_object_hash($player)] ?? null;
 	}
 
@@ -64,10 +64,10 @@ final class PlayerSessionManager {
 	/**
 	 * Create a unique PlayerSession object for a given player.
 	 *
-	 * @param Player $player The given player object.
+	 * @param CustomPlayer $player The given player object.
 	 * @return void NOOP
 	 */
-	public function setSession(Player $player) : void {
+	public function setSession(CustomPlayer $player) : void {
 		$playerHash = spl_object_hash($player);
 
 		if (isset($this->sessions[$playerHash])) {
@@ -80,10 +80,10 @@ final class PlayerSessionManager {
 	/**
 	 * Delete the unique PlayerSession of a given player.
 	 *
-	 * @param Player $player The given player object.
+	 * @param CustomPlayer $player The given player object.
 	 * @return void NOOP
 	 */
-	public function removeSession(Player $player) : void {
+	public function removeSession(CustomPlayer $player) : void {
 		$playerHash = spl_object_hash($player);
 
 		if (isset($this->sessions[$playerHash])) {

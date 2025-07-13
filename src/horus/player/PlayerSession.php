@@ -21,11 +21,11 @@
 
 declare(strict_types = 1);
 
-namespace horus\session;
+namespace horus\player;
 
 use horus\Horus;
-use horus\session\data\ClickData;
-use horus\session\data\HitData;
+use horus\player\data\ClickData;
+use horus\player\data\HitData;
 use pocketmine\event\Event;
 use pocketmine\network\mcpe\protocol\DataPacket;
 use pocketmine\player\Player;

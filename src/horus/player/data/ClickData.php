@@ -21,9 +21,9 @@
 
 declare(strict_types = 1);
 
-namespace horus\session\data;
+namespace horus\player\data;
 
-use horus\session\PlayerData;
+use horus\player\PlayerData;
 use function array_filter;
 use function array_unshift;
 use function count;

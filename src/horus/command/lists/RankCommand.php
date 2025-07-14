@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace hoku\core\commands\lists\staff;
+namespace horus\command\lists;
 
 use CortexPE\Commando\args\RawStringArgument;
 use CortexPE\Commando\BaseCommand;

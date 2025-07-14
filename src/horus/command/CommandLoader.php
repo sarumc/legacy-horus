@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace horus\command;
 
 use CortexPE\Commando\PacketHooker;
-use hoku\core\commands\lists\staff\ban\BanCommand;
-use hoku\core\commands\lists\staff\RankCommand;
+
+use horus\command\lists\RankCommand;
 use horus\Horus;
 use pocketmine\permission\DefaultPermissions;
 use pocketmine\permission\Permission;
 use pocketmine\permission\PermissionManager;
-use saru\core\Core;
 use saru\core\player\ERank;
 
 final class CommandLoader {
@@ -23,7 +22,7 @@ final class CommandLoader {
         $plugin->getServer()->getCommandMap()->registerAll($plugin->getName(), [
 			// new BanCommand('ban', 'Ban a player','/ban <player> (time) [reason]'),
 
-			new RankCommand("rank", "Sets rank to a player", "/rank <player> (rankName)"),
+			// new RankCommand($plugin, "rank", "Sets rank to a player", "/rank <player> (rankName)"),
         ]);
     }
 

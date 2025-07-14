@@ -51,6 +51,14 @@ final class Horus extends PluginBase {
 	}
 
 	public function onEnable() : void {
+		$this->loadBanwords();
+		CommandLoader::loadCommands($this);
+
+		$this->getServer()->getPluginManager()->registerEvents(new SessionListener(), $this);
+		$this->getServer()->getPluginManager()->registerEvents(new PlayerListener(), $this);
+	}
+
+	private function loadBanwords() : void {
 		$directoryPath = __DIR__ . "/../../resources/";
 		$filePath = $directoryPath . "banwords.txt";
 
@@ -80,10 +88,6 @@ final class Horus extends PluginBase {
 				}
 			}, 1728000 // Once every 24 hours (20 ticks/sec * 60 sec * 60 min * 24 hr)
 		);
-
-		CommandLoader::loadCommands($this);
-		$this->getServer()->getPluginManager()->registerEvents(new SessionListener(), $this);
-		$this->getServer()->getPluginManager()->registerEvents(new PlayerListener(), $this);
 	}
 
 	public function getSessionManager() : PlayerSessionManager{

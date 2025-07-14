@@ -28,7 +28,6 @@ use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerJoinEvent;
 use pocketmine\event\player\PlayerPreLoginEvent;
 use pocketmine\event\player\PlayerQuitEvent;
-use pocketmine\player\Player;
 use pocketmine\utils\TextFormat;
 use saru\core\player\CustomPlayer;
 use function is_null;
@@ -40,14 +39,14 @@ class SessionListener implements Listener {
 		$playerName = str_replace(" ", "_", $event->getPlayerInfo()->getUsername());
 		$session = Horus::getInstance()->getSessionManager()->getSessionByName($playerName);
 
-		if(!$session->player->isBanned()) return;
-		$ban = $session->player->getBan();
+		if(!$session->player->isBan()) return;
+		$ban = $session->player->getActiveBan();
 
 		$event->setKickFlag(
 			PlayerPreLoginEvent::KICK_FLAG_PLUGIN,
 			TextFormat::RED . "You were banned from the server ! \n" .
 			TextFormat::AQUA . "Reason: {$ban->getReason()} \n\n" .
-			"Expires:" . is_null($ban->getExpiration()) != null ? $ban->getExpiration()->format("m/d/y h:i A T") : "Never"
+			"Expires:" . is_null($ban->getExpirationDate()) != null ? $ban->getExpirationDate()->format("m/d/y h:i A T") : "Never"
 		);
 	}
 

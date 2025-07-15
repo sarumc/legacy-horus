@@ -31,14 +31,11 @@ use horus\player\PlayerSessionManager;
 use horus\task\async\UpdateBanwordsTask;
 use pocketmine\plugin\PluginBase;
 use pocketmine\utils\SingletonTrait;
-use saru\core\Core;
-use saru\core\database\QueryManager;
-use saru\core\EventListener;
 
 final class Horus extends PluginBase {
 	use SingletonTrait;
 
-	public const string PREFIX = __CLASS__;
+	// public const string PREFIX = __CLASS__;
 
 	public static array $banwords = [];
 	public static int $banwordsFileSize = 0;

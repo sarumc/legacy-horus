@@ -31,6 +31,9 @@ use horus\player\PlayerSessionManager;
 use horus\task\async\UpdateBanwordsTask;
 use pocketmine\plugin\PluginBase;
 use pocketmine\utils\SingletonTrait;
+use saru\core\Core;
+use saru\core\database\QueryManager;
+use saru\core\EventListener;
 
 final class Horus extends PluginBase {
 	use SingletonTrait;
@@ -50,7 +53,7 @@ final class Horus extends PluginBase {
 		$this->sessionManager = new PlayerSessionManager($this);
 	}
 
-	public function onEnable() : void {
+	public function onEnable(): void {
 		$this->loadBanwords();
 		CommandLoader::loadCommands($this);
 

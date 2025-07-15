@@ -2,97 +2,102 @@
 
 declare(strict_types=1);
 
-namespace hoku\core\commands\lists\staff\ban;
+namespace horus\command\lists\ban;
 
 use CortexPE\Commando\args\RawStringArgument;
 use CortexPE\Commando\BaseCommand;
 use horus\utils\TimeUtils;
 use pocketmine\command\CommandSender;
 use pocketmine\console\ConsoleCommandSender;
-use pocketmine\scheduler\ClosureTask;
-use Ramsey\Uuid\Uuid;
-use saru\core\command\args\TargetEnumArgument;
+use pocketmine\permission\DefaultPermissions;
 use saru\core\Core;
+use saru\core\database\models\ban\EBanType;
+use saru\core\database\QueryManager;
+use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
-use saru\core\player\ERank;
+use saru\core\utils\Utils;
 
 class BanCommand extends BaseCommand {
 
-	protected function prepare() : void {
+	protected function prepare(): void {
 		$this->setPermission("ban.command");
+		$this->setPermission(DefaultPermissions::ROOT_CONSOLE);
 
-		$this->registerArgument(0, new TargetEnumArgument("player", true));
-		$this->registerArgument(1, new RawStringArgument("time", true));
-		$this->registerArgument(2, new RawStringArgument("reason", true));
+		$this->registerArgument(0, new RawStringArgument("player"));
+		$this->registerArgument(1, new RawStringArgument("time"));
+		$this->registerArgument(2, new RawStringArgument("type"));
+		$this->registerArgument(3, new RawStringArgument("reason", true));
 	}
 
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		if($this->testPermission($sender, "ban.command") || $sender instanceof ConsoleCommandSender) {
-			if(isset($args[0]) && isset($args[1]) || $this->hasRequiredArguments()) {
-				$info = [];
-				foreach ($this->cache->gambler as $uuid => $information) {
-					if($information["name"] === $args[0]) {
-						$info["name"] = $information["name"];
-						$info["uuid"] = Uuid::fromString($uuid);
-						$info["rank"] = $information["rank"];
-						break;
-					}
+	public function onRun(CommandSender $sender, string $aliasUsed, array $args): void {
+		if (!$sender->hasPermission("ban.command") && !$sender instanceof ConsoleCommandSender) {
+			$sender->sendMessage("CMD_DEFAULT_MISSING_PERMISSION");
+			return;
+		}
+
+		$targetName = $args[0];
+		$timeString = $args[1];
+		$banType = $args[2];
+		$reason = implode(" ", array_slice($args, 3)) ?: "None";
+
+		if ($timeString !== "-1" && !TimeUtils::isValidTimeFormat($timeString)) {
+			$sender->sendMessage("ERROR Invalid time format. Example: 30d");
+			return;
+		}
+
+		$expiration = $timeString === "-1" ? new \DateTime("9999-12-31 23:59:59") : TimeUtils::convertStringToDateFormat($timeString);
+		$formatted = $expiration->format("Y-m-d H:i:s") === "9999-12-31 23:59:59" ? "Forever" : $expiration->format("Y-m-d H:i:s");
+
+		$target = Network::getOnlinePlayerByPrefix($targetName);
+		$playerName = $targetName;
+
+		if ($target instanceof CustomPlayer) {
+			$playerName = $target->getName();
+			$target->ban($sender, $banType, $reason, $expiration)->then(
+				function() use ($playerName, $banType, $formatted, $reason) {
+					$this->broadcastBanMessage($playerName, "Mod", $formatted, $reason);
 				}
+			);
+			return;
+		}
 
-				if(!empty($info)) {
-					if(!in_array($info["rank"], [ERank::RANK_HELPER, ERank::RANK_MODERATOR, ERank::RANK_TEAM, ERank::RANK_ADMIN])) {
-						$target = $sender->getServer()->getPlayerByUUID($info["uuid"]);
-						$plugin = Core::getInstance();
-						$modName = $sender->getName();
+		$playerInfo = Network::getOfflinePlayerInformations($targetName);
+		if (empty($playerInfo)) {
+			$sender->sendMessage("ERROR This player doesn't exist.");
+			return;
+		}
 
-						if(TimeUtils::isValidTimeFormat($args[1])) {
-							$time = $args[1] == "-1" ? "Forever" : TimeUtils::convertStringToDateFormat($args[1])->format("Y-m-d H:i:s");
-							$bannedAt = (new \DateTime("now"))->format("Y-m-d H:i:s");
+		if (!EBanType::tryFrom($banType)) {
+			$sender->sendMessage("ERROR Invalid ban type: $banType");
+			return;
+		}
 
-							$reason = isset($args[2]) ? implode(" ", array_slice($args, 2)) : "None";
+		// Permission check for offline ban
+		if (!Utils::canApplySanction($sender, $targetName, "ban")) {
+			$sender->sendMessage("ERROR You don't have permission to ban this player.");
+			return;
+		}
 
-							if(!isset($this->cache->ban[$info["uuid"]->toString()])) {
-								if(TimeUtils::convertStringToDateFormat($args[1]) !== null || $args[1] == "-1") {
-									if($target instanceof CustomPlayer) {
-										if($args[1] == "-1") {
-											$plugin->getScheduler()->scheduleTask(new ClosureTask(function() use ($target, $modName, $reason) {
-												$target->kick($target->translateMessage("BAN_PERM", [$modName, $reason]));
-											}));
-										} else {
-											$plugin->getScheduler()->scheduleTask(new ClosureTask(function() use ($target, $modName, $reason, $time) {
-												$target->kick($target->translateMessage("BAN_TEMP", [$modName, $reason, $time]));
-											}));
-										}
-									}
+		Core::getInstance()->getProvider()->execute(QueryManager::get("sanction.ban.apply"), [
+			"player_id" => $playerInfo["id"],
+			"staff_id" => $sender instanceof CustomPlayer ? $sender->playerId : -1,
+			"type" => $banType,
+			"reason" => $reason,
+			"expiration_date" => $expiration->format("Y-m-d H:i:s"),
 
-									$db = (new Connection)->newMySQLi();
-									foreach(Server::getInstance()->getOnlinePlayers() as $p) {
-										if(!$p instanceof SPlayer) return;
-										$p->sendMessage($p->translateMessage("BAN", [$info["name"], $modName, $time, $reason]));
-									}
+		])->then(function() use ($playerName, $banType, $formatted, $reason) {
+			$this->broadcastBanMessage($playerName, "Mod", $formatted, $reason);
 
-									(new Connection)->sendQuery("INSERT INTO `ban` (`uuid`, `mod`, `expiration`, `bannedAt`, `reason`) VALUES ('" . $info["uuid"]->toString() . "', '" . $modName . "', '" . $time . "', '" . $bannedAt . "', '" . mysqli_real_escape_string($db, utf8_encode($reason)) . "')");
-									$this->cache->ban[$info["uuid"]->toString()] = ["mod" => $modName, "expiration" => $time, "bannedAt" => $bannedAt, "reason" => $reason];
+		}, function(\Throwable $e) use ($sender) {
+			$sender->sendMessage("ERROR Ban failed: " . $e->getMessage());
+		});
+	}
 
-									$db->close();
-								} else {
-									$sender->sendMessage(self::ERROR . "Please provide a valid duration format! Example: 30d");
-								}
-							} else {
-								$sender->sendMessage(self::ERROR . "This player is already banned");
-							}
-						} else {
-							$sender->sendMessage(self::ERROR . "Invalid time format.");
-						}
-					} else {
-						$sender->sendMessage(self::USE_STAFF_COMMAND_ON_STAFF);
-					}
-				}
-			} else {
-				$sender->sendMessage(self::ERROR . "This player doesn't exist.");
+	private function broadcastBanMessage(string $bannedName, string $modName, string $duration, string $reason): void {
+		foreach (Network::getOnlinePlayers() as $player) {
+			if ($player instanceof CustomPlayer) {
+				$player->sendMessage("BAN", [$bannedName, $modName, $duration, $reason]);
 			}
-		} else {
-			$sender->sendMessage(self::MISSING_PERMISSION);
 		}
 	}
 }

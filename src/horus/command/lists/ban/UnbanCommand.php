@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace horus\command\lists\ban;
+
+use CortexPE\Commando\args\RawStringArgument;
+use CortexPE\Commando\BaseCommand;
+use horus\utils\TimeUtils;
+use pocketmine\command\CommandSender;
+use pocketmine\console\ConsoleCommandSender;
+use pocketmine\permission\DefaultPermissions;
+use saru\core\Core;
+use saru\core\database\models\ban\EBanType;
+use saru\core\database\QueryManager;
+use saru\core\network\Network;
+use saru\core\player\CustomPlayer;
+use saru\core\utils\Utils;
+
+class UnbanCommand extends BaseCommand {
+
+	protected function prepare(): void {
+		$this->setPermission("ban.command");
+		$this->setPermission(DefaultPermissions::ROOT_CONSOLE);
+
+		$this->registerArgument(0, new RawStringArgument("player"));
+	}
+
+	public function onRun(CommandSender $sender, string $aliasUsed, array $args): void {
+		if (!$sender->hasPermission("ban.command") && !$sender instanceof ConsoleCommandSender) {
+			$sender->sendMessage("CMD_DEFAULT_MISSING_PERMISSION");
+			return;
+		}
+
+		$targetName = $args[0];
+		$target = Network::getOnlinePlayerByPrefix($targetName);
+
+		// Technically, if he has the CustomPlayer instance, he is online.
+		if ($target instanceof CustomPlayer || $target->isOnline()) {
+			$target->unban();
+		} else {
+			$playerInfo = Network::getOfflinePlayerInformations($targetName);
+			if (empty($playerInfo)) {
+				$sender->sendMessage("ERROR" . "This player doesn't exist.");
+				return;
+			}
+
+			// If he can ban, he can unban
+			if (!Utils::canApplySanction($sender, $target, "ban")) {
+				return;
+			}
+
+			Core::getInstance()->getProvider()->execute(QueryManager::get("sanction.ban.remove"), [
+				"player_id" => $playerInfo["id"]
+			]);
+		}
+
+		// ToDo : Discord webhook
+	}
+}

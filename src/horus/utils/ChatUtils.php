@@ -72,7 +72,7 @@ final class ChatUtils {
 	}
 
 	/**
-	 * Check player message for various rules
+	 * Check a player message for various rules
 	 */
 	public static function checkMessage(CustomPlayer $player, string $message) : bool {
 		$name = $player->getName();

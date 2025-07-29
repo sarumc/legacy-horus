@@ -1,35 +1,56 @@
 <p align="center"><img src="https://github.com/user-attachments/assets/56e4947f-1c84-486c-be5f-7105d1fa4264" alt="logo" /></p>
 
-Horus is a private anti-cheat for minecraft bedrock edition servers (use by my own network named Hoku). <br>
-This anticheat was also selled for Valea server which is owned by @xKaOz a really good friend of us.
+# Horus
 
-## Why « Horus » ?
+Horus is a private anti-cheat for Minecraft: Bedrock Edition servers (used by my own network named Saru).  
+This anticheat was also sold for Valea server which is owned by @xKaOz, a perfect friend of ours.
 
-Horus is the son of Osiris and Isis, the divine child of the sacred triad. He is one of the many gods associated with the falcon. His name means “he who is above”.
-Thats simply why i called it Horus, because an AntiCheat is above everything and watching you during your experience on the server 👀...
+---
+
+## Why « Horus »?
+
+Horus is the son of Osiris and Isis, the divine child of the sacred triad. He is one of the many gods associated with the falcon.  
+His name means “he who is above.”  
+That's simply why I called it Horus — because an AntiCheat is above everything and watching you during your experience on the server. 👀
+
+---
 
 ## Planned Features
 
-- [ ] Banwaves.
-- [x] Configurables checks.
+- [ ] Banwaves
+- [x] Configurable checks
 
-## Detections
+---
 
-These are a list of the current checks Horus has, along with descriptions of those checks, and yes there are all configurables, for example if you don't want to have the Xray detections, you can desactivate it.
+## Current Detections
 
-- **Reach**
-  - A: Checks if the player range attack exceeds a limit following by is ping etc...
-  - B: Checks if the player range attack exceeds a threshold following by sprint and some maths.
+All detections are modular and configurable via settings. You can disable a specific check type (e.g. Xray) if you don’t need it.
 
-- **AutoClicker**
-  - A: Checks if the player's cps exceeds a certains limit.
+| Category        | Check ID | Description                                                                                                           |
+|-----------------|----------|-----------------------------------------------------------------------------------------------------------------------|
+| **Reach**       | **A**    | Detects if a player attacks from a distance beyond allowed range (based on ping and position calculations)            |
+|                 | **B**    | Evaluates horizontal distance and target behavior (e.g., sprinting, looking direction) to determine if reach is legit |
+| **KillAura**    | **A**    | Flags players who hit multiple entities in the same server tick                                                       |
+|                 | **B**    | Detects hits performed without arm swing animation (common in hacked clients)                                         |
+| **AutoClicker** | **A**    | Detects players exceeding an abnormally high CPS threshold (> 20 CPS)                                                 |
+|                 | **B**    | Tracks high CPS over a 10-second sliding window                                                                       |
+|                 | **C**    | Detects sudden spikes in CPS between ticks                                                                            |
+|                 | **D**    | Flags players who quickly return to high CPS after a dip                                                              |
+|                 | **E**    | Analyzes CPS variance for inhumanly consistent clicking patterns                                                      |
+| **Aim**         | **A**    | *(Coming soon...)*                                                                                                    |
+| **ChatFilter**  | —        | AntiSpam, AntiLink, Cooldown, AntiBadwords                                                                            |
 
-- **KillAura**
-  - A: Check if player attacks aura is suspicious...
-  - B: Checks if the player is attacking without swing their arm.
+Each detection has its own violation threshold (default: 5), and actions like alerts or kicks are triggered once exceeded.
 
-- **Aim**
-  - A: 
+---
 
-- **ChatFilter**
-  - AntiSpam, AntiLink, Cooldown, AntiBadwords
+## 📜 License
+
+This project is licensed under the **GNU LGPL v3.0 or later**.  
+See the `LICENSE` file for more details.
+
+---
+
+## ✨ Credits
+
+Developed for the **Horus** project — a modular and extensible anticheat for PocketMine-MP.

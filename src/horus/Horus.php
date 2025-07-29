@@ -35,8 +35,6 @@ use pocketmine\utils\SingletonTrait;
 final class Horus extends PluginBase {
 	use SingletonTrait;
 
-	// public const string PREFIX = __CLASS__;
-
 	public static array $banwords = [];
 	public static int $banwordsFileSize = 0;
 

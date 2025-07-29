@@ -36,18 +36,18 @@ use function str_replace;
 class SessionListener implements Listener {
 
 	public function onPreLogin(PlayerPreLoginEvent $event) : void {
-//		$playerName = str_replace(" ", "_", $event->getPlayerInfo()->getUsername());
-//		$session = Horus::getInstance()->getSessionManager()->getSessionByName($playerName);
-//
-//		if(!$session->player->isBan()) return;
-//		$ban = $session->player->getActiveBan();
-//
-//		$event->setKickFlag(
-//			PlayerPreLoginEvent::KICK_FLAG_PLUGIN,
-//			TextFormat::RED . "You were banned from the server ! \n" .
-//			TextFormat::AQUA . "Reason: {$ban->getReason()} \n\n" .
-//			"Expires:" . is_null($ban->getExpirationDate()) != null ? $ban->getExpirationDate()->format("m/d/y h:i A T") : "Never"
-//		);
+		$playerName = str_replace(" ", "_", $event->getPlayerInfo()->getUsername());
+		$session = Horus::getInstance()->getSessionManager()->getSessionByName($playerName);
+
+		if(!$session->player->isBan()) return;
+		$ban = $session->player->getActiveBan();
+
+		$event->setKickFlag(
+			PlayerPreLoginEvent::KICK_FLAG_PLUGIN,
+			TextFormat::RED . "You were banned from the server ! \n" .
+			TextFormat::AQUA . "Reason: {$ban->getReason()} \n\n" .
+			"Expires:" . is_null($ban->getExpirationDate()) != null ? $ban->getExpirationDate()->format("m/d/y h:i A T") : "Never"
+		);
 	}
 
 	public function onJoin(PlayerJoinEvent $event) : void {

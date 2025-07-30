@@ -18,41 +18,56 @@ class ReportCommand extends BaseCommand {
 
 	protected function prepare(): void {
 		$this->setPermission(DefaultPermissions::ROOT_USER);
-
 		$this->registerArgument(0, new RawStringArgument("player"));
 		$this->registerArgument(1, new RawStringArgument("type"));
 		$this->registerArgument(2, new RawStringArgument("reason", true));
 	}
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args): void {
+		var_dump($args);
+
 		$targetName = $args[0];
-		$reportType = $args[1];
-		$reason = implode(" ", array_slice($args, 2)) ?: "None";
+		$typeRaw = $args[1];
+		$reason = implode(" ", array_slice($args, 2)) ?: "No reason provided";
 
-		$target = Network::getOnlinePlayerByPrefix($targetName);
-
-		// Technically, if he has the CustomPlayer instance, he is online.
-		if ($target instanceof CustomPlayer || $target->isOnline()) {
-			$target->report($target, $reportType, $reason);
-		} else {
-			$playerInfo = Network::getOfflinePlayerInformations($targetName);
-			if (empty($playerInfo)) {
-				$sender->sendMessage("ERROR" . "This player doesn't exist.");
-				return;
-			}
-
-			if (!EReportType::tryFrom($reportType)) {
-				throw new \InvalidArgumentException("Invalid report type: $reportType");
-			}
-
-			Core::getInstance()->getProvider()->execute(QueryManager::get("sanction.report.apply"), [
-				"player_id" => $sender instanceof CustomPlayer ? $sender->playerId : -1,
-				"victim_id" => $playerInfo["player_id"],
-				"type" => $reportType,
-				"reason" => $reason
-			]);
+		if ($targetName === null || $typeRaw === null) {
+			$sender->sendMessage("§cUsage: /report <player> <type> <reason>");
+			return;
 		}
 
-		// ToDo : Discord webhook
+		$reportType = EReportType::tryFrom($typeRaw);
+		if ($reportType === null) {
+			$sender->sendMessage("§cInvalid report type: §f$typeRaw");
+			return;
+		}
+
+		$reporterId = $sender instanceof CustomPlayer ? $sender->playerId : -1;
+
+		// Try to find the player online
+		$target = Network::getOnlinePlayerByPrefix($targetName);
+		if ($target instanceof CustomPlayer) {
+			$target->report($target, $reportType->value, $reason);
+			$sender->sendMessage("§aReport sent for §e{$target->getName()} §awith reason: §f$reason");
+			return;
+		}
+
+		// Try offline fallback
+		$info = Network::getOfflinePlayerInformations($targetName);
+		if (empty($info)) {
+			$sender->sendMessage("§cThe player §f{$targetName} §cdoesn't exist.");
+			return;
+		}
+
+
+		Core::getInstance()->getProvider()->execute("sanction.report.apply", [
+			"player_id" => $reporterId,
+			"victim_id" => $info["player_id"],
+			"type" => $reportType->value,
+			"reason" => $reason
+		]);
+
+		$sender->sendMessage("§aOffline report submitted for §e{$targetName} §awith reason: §f$reason");
+
+		// ToDo : Send to Discord webhook if needed
 	}
 }

@@ -11,7 +11,6 @@ use pocketmine\command\CommandSender;
 use pocketmine\console\ConsoleCommandSender;
 use pocketmine\permission\DefaultPermissions;
 use saru\core\Core;
-use saru\core\database\QueryManager;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
 use saru\core\player\ERank;
@@ -20,14 +19,13 @@ class RankCommand extends BaseCommand {
 
 	protected function prepare() : void {
 		$this->setPermission("rank.command");
-		$this->setPermission(DefaultPermissions::ROOT_CONSOLE);
 
 		$this->registerArgument(0, new RawStringArgument("target"));
 		$this->registerArgument(1, new RawStringArgument("rank"));
 	}
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		if (!$sender->hasPermission("rank.command") && !$sender instanceof ConsoleCommandSender) {
+		if (!$sender->recalculatePermissions()) {
 			$sender->sendMessage("CMD_DEFAULT_MISSING_PERMISSION");
 			return;
 		}
@@ -74,7 +72,7 @@ class RankCommand extends BaseCommand {
 			return;
 		}
 
-		Core::getInstance()->getProvider()->execute(QueryManager::get("player.role.update"), [
+		Core::getInstance()->getProvider()->execute("player.role.update", [
 			"role" => $rank?->getDisplayName() ?? "guest",
 			"player_id" => $playerInfo["player_id"],
 		]);

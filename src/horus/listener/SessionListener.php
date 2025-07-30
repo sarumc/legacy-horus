@@ -29,6 +29,8 @@ use pocketmine\event\player\PlayerJoinEvent;
 use pocketmine\event\player\PlayerPreLoginEvent;
 use pocketmine\event\player\PlayerQuitEvent;
 use pocketmine\utils\TextFormat;
+use saru\core\Core;
+use saru\core\database\models\ban\Ban;
 use saru\core\player\CustomPlayer;
 use function is_null;
 use function str_replace;
@@ -36,12 +38,27 @@ use function str_replace;
 class SessionListener implements Listener {
 
 	public function onPreLogin(PlayerPreLoginEvent $event) : void {
-		$playerName = str_replace(" ", "_", $event->getPlayerInfo()->getUsername());
-		$session = Horus::getInstance()->getSessionManager()->getSessionByName($playerName);
+		$playerInfo = $event->getPlayerInfo();
 
-		if(!$session->player->isBan()) return;
-		$ban = $session->player->getActiveBan();
+		$provider = Core::getInstance()->getProvider();
+		$rows = $provider->executeSelect("player.select.id", [
+			"uuid" => $playerInfo->getUUID()->toString()
+		]);
 
+		if (!empty($rows)) {
+			$playerId = (string)$rows[0]["player_id"];
+		} else {
+			// Player don't exist in the database he cant be banned
+			return;
+		}
+
+		$rows = $provider->executeSelect("sanction.ban.resume", [
+			"player_id" => $playerId
+		]);
+
+		if (empty($rows)) return;
+
+		$ban = Ban::fromArray($rows[0]);
 		$event->setKickFlag(
 			PlayerPreLoginEvent::KICK_FLAG_PLUGIN,
 			TextFormat::RED . "You were banned from the server ! \n" .

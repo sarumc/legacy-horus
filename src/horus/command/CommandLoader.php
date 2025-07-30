@@ -23,7 +23,6 @@ use saru\core\player\ERank;
 final class CommandLoader {
 
     public static function loadCommands(Horus $plugin) : void {
-		self::hookPacketsAndEvents($plugin);
 		self::loadCommandsPermissions();
 
 		$horus = Horus::getInstance();
@@ -40,10 +39,6 @@ final class CommandLoader {
 			new RankCommand($plugin, "rank", "Sets rank to a player"),
         ]);
     }
-
-	private static function hookPacketsAndEvents(Horus $plugin) : void {
-		if(!PacketHooker::isRegistered()) PacketHooker::register($plugin);
-	}
 
 	private static function loadCommandsPermissions() : void {
 		DefaultPermissions::registerCorePermissions();

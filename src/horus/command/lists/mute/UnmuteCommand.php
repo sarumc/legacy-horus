@@ -15,7 +15,7 @@ use saru\core\database\models\ban\EBanType;
 use saru\core\database\QueryManager;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
-use saru\core\utils\Utils;
+use saru\core\utils\PlayerUtils;
 
 class UnmuteCommand extends BaseCommand {
 
@@ -46,7 +46,7 @@ class UnmuteCommand extends BaseCommand {
 			}
 
 			// If he can mute, he can unmute
-			if (!Utils::canApplySanction($sender, $target, "mute")) {
+			if (!PlayerUtils::canApplySanction($sender, $target, "mute")) {
 				return;
 			}
 

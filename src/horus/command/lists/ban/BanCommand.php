@@ -15,7 +15,7 @@ use saru\core\database\models\ban\EBanType;
 use saru\core\database\QueryManager;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
-use saru\core\utils\Utils;
+use saru\core\utils\PlayerUtils;
 
 class BanCommand extends BaseCommand {
 
@@ -73,7 +73,7 @@ class BanCommand extends BaseCommand {
 		}
 
 		// Permission check for offline ban
-		if (!Utils::canApplySanction($sender, $targetName, "ban")) {
+		if (!PlayerUtils::canApplySanction($sender, $targetName, "ban")) {
 			$sender->sendMessage("ERROR You don't have permission to ban this player.");
 			return;
 		}

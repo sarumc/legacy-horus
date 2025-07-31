@@ -15,7 +15,7 @@ use saru\core\database\models\mute\EMuteType;
 use saru\core\database\QueryManager;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
-use saru\core\utils\Utils;
+use saru\core\utils\PlayerUtils;
 
 class MuteCommand extends BaseCommand {
 
@@ -66,7 +66,7 @@ class MuteCommand extends BaseCommand {
 				throw new \InvalidArgumentException("Invalid mute type: $muteType");
 			}
 
-			if (!Utils::canApplySanction($sender, $target, "mute")) {
+			if (!PlayerUtils::canApplySanction($sender, $target, "mute")) {
 				return;
 			}
 

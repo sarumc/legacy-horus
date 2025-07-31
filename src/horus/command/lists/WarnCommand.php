@@ -14,7 +14,7 @@ use saru\core\database\models\warn\EWarnType;
 use saru\core\database\QueryManager;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
-use saru\core\utils\Utils;
+use saru\core\utils\PlayerUtils;
 
 class WarnCommand extends BaseCommand {
 
@@ -53,7 +53,7 @@ class WarnCommand extends BaseCommand {
 				throw new \InvalidArgumentException("Invalid warn type: $warnType");
 			}
 
-			if (!Utils::canApplySanction($sender, $target, "warn")) {
+			if (!PlayerUtils::canApplySanction($sender, $target, "warn")) {
 				return;
 			}
 

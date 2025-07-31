@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace horus\command\lists;
 
 use CortexPE\Commando\args\RawStringArgument;
+use CortexPE\Commando\args\TargetPlayerArgument;
 use CortexPE\Commando\BaseCommand;
-use hoku\core\events\misc\ScoreboardUpdateEvent;
-use pocketmine\command\CommandSender;
 use pocketmine\console\ConsoleCommandSender;
-use pocketmine\permission\DefaultPermissions;
+use saru\core\command\args\RankArgument;
+use saru\core\event\lists\ScoreboardUpdateEvent;
+use pocketmine\command\CommandSender;
 use saru\core\Core;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
@@ -20,21 +21,21 @@ class RankCommand extends BaseCommand {
 	protected function prepare() : void {
 		$this->setPermission("rank.command");
 
-		$this->registerArgument(0, new RawStringArgument("target"));
+		$this->registerArgument(0, new TargetPlayerArgument());
 		$this->registerArgument(1, new RawStringArgument("rank"));
 	}
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		if (!$sender->recalculatePermissions()) {
+		if (!$sender->hasPermission("rank.command")) {
 			$sender->sendMessage("CMD_DEFAULT_MISSING_PERMISSION");
 			return;
 		}
 
-		$targetName = $args[0] ?? 'Player1';
-		$rankInput = strtolower($args[1]) ?? strtolower("Admin");
+		$targetName = $args["player"];
+		$rankInput = strtolower($args["rank"]);
 
 		$rankMap = [
-			"guest" => null,
+			"guest" => ERank::RANK_GUEST,
 			"booster" => ERank::RANK_BOOSTER,
 			"partner" => ERank::RANK_PARTNER,
 			"vip" => ERank::RANK_VIP,
@@ -56,7 +57,6 @@ class RankCommand extends BaseCommand {
 
 		if ($target instanceof CustomPlayer && $target->isOnline()) {
 			$target->setRank($rank);
-			(new ScoreboardUpdateEvent($target))->call();
 			$target->sendToastNotification("Bonne nouvelle ou mauvaise nouvelle ?", "Tu as reçu un nouveau rank ;)");
 			return;
 		}
@@ -67,13 +67,13 @@ class RankCommand extends BaseCommand {
 			return;
 		}
 
-		if ($playerInfo["role"] === ($rank?->getDisplayName() ?? "guest")) {
+		if ($playerInfo["role"] === ($rank?->getDisplayName())) {
 			$sender->sendMessage("INFO: Player already has this rank.");
 			return;
 		}
 
 		Core::getInstance()->getProvider()->execute("player.role.update", [
-			"role" => $rank?->getDisplayName() ?? "guest",
+			"role" => $rank?->getDisplayName(),
 			"player_id" => $playerInfo["player_id"],
 		]);
 

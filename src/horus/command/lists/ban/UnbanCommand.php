@@ -15,7 +15,7 @@ use saru\core\database\models\ban\EBanType;
 use saru\core\database\QueryManager;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
-use saru\core\utils\Utils;
+use saru\core\utils\PlayerUtils;
 
 class UnbanCommand extends BaseCommand {
 
@@ -46,7 +46,7 @@ class UnbanCommand extends BaseCommand {
 			}
 
 			// If he can ban, he can unban
-			if (!Utils::canApplySanction($sender, $target, "ban")) {
+			if (!PlayerUtils::canApplySanction($sender, $target, "ban")) {
 				return;
 			}
 

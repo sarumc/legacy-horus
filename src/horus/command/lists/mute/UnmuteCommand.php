@@ -6,12 +6,10 @@ namespace horus\command\lists\mute;
 
 use CortexPE\Commando\args\RawStringArgument;
 use CortexPE\Commando\BaseCommand;
-use horus\utils\TimeUtils;
 use pocketmine\command\CommandSender;
 use pocketmine\console\ConsoleCommandSender;
 use pocketmine\permission\DefaultPermissions;
 use saru\core\Core;
-use saru\core\database\models\ban\EBanType;
 use saru\core\database\QueryManager;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;

@@ -24,8 +24,6 @@ declare(strict_types=1);
 namespace horus\utils;
 
 use horus\Horus;
-use pocketmine\player\Player;
-use saru\core\Core;
 use saru\core\player\CustomPlayer;
 use function count;
 use function explode;
@@ -48,7 +46,7 @@ final class ChatUtils {
 	 * @param string $word The word to check against the list of banned words.
 	 * @return bool Returns true if the word is a banned word; false otherwise.
 	 */
-	public static function isBanword(string $word) : bool {
+	public static function isBannedWord(string $word) : bool {
 		$banWords = Horus::$banwords;
 		return in_array(strtolower($word), array_map('strtolower', $banWords), true);
 	}
@@ -59,12 +57,12 @@ final class ChatUtils {
 	 * @param string $message The message to scan.
 	 * @return bool Returns true if the message contains at least one banned word; false otherwise.
 	 */
-	public static function containsBanword(string $message): bool {
+	public static function containsBannedWord(string $message): bool {
 		// Split message into words (basic split on whitespace and punctuation)
 		$words = preg_split('/[\s\W]+/', $message, -1, PREG_SPLIT_NO_EMPTY);
 
 		foreach ($words as $word) {
-			if (self::isBanword($word)) {
+			if (self::isBannedWord($word)) {
 				return true;
 			}
 		}
@@ -79,7 +77,7 @@ final class ChatUtils {
 		$message = str_replace(" ", "", $message);
 
 		if (!$player->getServer()->isOp($name) && !$player->hasPermission("bypass.chat")) {
-			if (self::containsBanword($message)) {
+			if (self::containsBannedWord($message)) {
 				$player->sendMessage(Horus::PREFIX . "Please be courteous in your messages");
 				return false;
 			}

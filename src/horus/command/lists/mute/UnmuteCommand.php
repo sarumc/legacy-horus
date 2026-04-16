@@ -39,7 +39,7 @@ class UnmuteCommand extends BaseCommand {
 		if ($target instanceof CustomPlayer || $target->isOnline()) {
 			$target->unmute();
 		} else {
-			$playerInfo = Network::getOfflinePlayerInformations($targetName);
+			$playerInfo = Network::getOfflinePlayerInformation($targetName);
 			if (empty($playerInfo)) {
 				$sender->sendMessage("ERROR" . "This player doesn't exist.");
 				return;

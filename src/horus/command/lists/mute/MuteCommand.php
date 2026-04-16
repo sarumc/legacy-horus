@@ -56,7 +56,7 @@ class MuteCommand extends BaseCommand {
 			$playerName = $target->getName();
 			$target->mute($sender, $muteType, $reason, $expiration);
 		} else {
-			$playerInfo = Network::getOfflinePlayerInformations($targetName);
+			$playerInfo = Network::getOfflinePlayerInformation($targetName);
 			if (empty($playerInfo)) {
 				$sender->sendMessage("ERROR" . "This player doesn't exist.");
 				return;

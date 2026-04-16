@@ -52,7 +52,7 @@ class ReportCommand extends BaseCommand {
 		}
 
 		// Try offline fallback
-		$info = Network::getOfflinePlayerInformations($targetName);
+		$info = Network::getOfflinePlayerInformation($targetName);
 		if (empty($info)) {
 			$sender->sendMessage("§cThe player §f{$targetName} §cdoesn't exist.");
 			return;

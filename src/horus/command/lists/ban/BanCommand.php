@@ -15,12 +15,13 @@ use saru\core\database\models\ban\EBanType;
 use saru\core\database\QueryManager;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
+use saru\core\utils\gamedata\CustomPermissions;
 use saru\core\utils\PlayerUtils;
 
 class BanCommand extends BaseCommand {
 
 	protected function prepare(): void {
-		$this->setPermission("ban.command");
+		$this->setPermission(CustomPermissions::BAN_COMMAND->value);
 		$this->setPermission(DefaultPermissions::ROOT_CONSOLE);
 
 		$this->registerArgument(0, new RawStringArgument("player"));
@@ -30,7 +31,7 @@ class BanCommand extends BaseCommand {
 	}
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args): void {
-		if (!$sender->hasPermission("ban.command") && !$sender instanceof ConsoleCommandSender) {
+		if (!$sender->hasPermission(CustomPermissions::BAN_COMMAND->value) && !$sender instanceof ConsoleCommandSender) {
 			$sender->sendMessage("CMD_DEFAULT_MISSING_PERMISSION");
 			return;
 		}
@@ -61,7 +62,7 @@ class BanCommand extends BaseCommand {
 			return;
 		}
 
-		$playerInfo = Network::getOfflinePlayerInformations($targetName);
+		$playerInfo = Network::getOfflinePlayerInformation($targetName);
 		if (empty($playerInfo)) {
 			$sender->sendMessage("ERROR This player doesn't exist.");
 			return;

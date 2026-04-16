@@ -7,26 +7,24 @@ namespace horus\command\lists;
 use CortexPE\Commando\args\RawStringArgument;
 use CortexPE\Commando\args\TargetPlayerArgument;
 use CortexPE\Commando\BaseCommand;
-use pocketmine\console\ConsoleCommandSender;
-use saru\core\command\args\RankArgument;
-use saru\core\event\lists\ScoreboardUpdateEvent;
 use pocketmine\command\CommandSender;
 use saru\core\Core;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
 use saru\core\player\ERank;
+use saru\core\utils\gamedata\CustomPermissions;
 
 class RankCommand extends BaseCommand {
 
 	protected function prepare() : void {
-		$this->setPermission("rank.command");
+		$this->setPermission(CustomPermissions::RANK_COMMAND->value);
 
 		$this->registerArgument(0, new TargetPlayerArgument());
 		$this->registerArgument(1, new RawStringArgument("rank"));
 	}
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		if (!$sender->hasPermission("rank.command")) {
+		if (!$sender->hasPermission(CustomPermissions::RANK_COMMAND->value)) {
 			$sender->sendMessage("CMD_DEFAULT_MISSING_PERMISSION");
 			return;
 		}
@@ -61,7 +59,7 @@ class RankCommand extends BaseCommand {
 			return;
 		}
 
-		$playerInfo = Network::getOfflinePlayerInformations($targetName);
+		$playerInfo = Network::getOfflinePlayerInformation($targetName);
 		if (empty($playerInfo)) {
 			$sender->sendMessage("ERROR: This player doesn't exist.");
 			return;

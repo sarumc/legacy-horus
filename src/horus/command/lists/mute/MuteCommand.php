@@ -15,12 +15,13 @@ use saru\core\database\models\mute\EMuteType;
 use saru\core\database\QueryManager;
 use saru\core\network\Network;
 use saru\core\player\CustomPlayer;
+use saru\core\utils\gamedata\CustomPermissions;
 use saru\core\utils\PlayerUtils;
 
 class MuteCommand extends BaseCommand {
 
 	protected function prepare(): void {
-		$this->setPermission("mute.command");
+		$this->setPermission(CustomPermissions::MUTE_COMMAND->value);
 		$this->setPermission(DefaultPermissions::ROOT_CONSOLE);
 
 		$this->registerArgument(0, new RawStringArgument("player"));
@@ -30,7 +31,7 @@ class MuteCommand extends BaseCommand {
 	}
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args): void {
-		if (!$sender->hasPermission("mute.command") && !$sender instanceof ConsoleCommandSender) {
+		if (!$sender->hasPermission(CustomPermissions::MUTE_COMMAND->value) && !$sender instanceof ConsoleCommandSender) {
 			$sender->sendMessage("CMD_DEFAULT_MISSING_PERMISSION");
 			return;
 		}

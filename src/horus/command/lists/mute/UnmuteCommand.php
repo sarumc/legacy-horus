@@ -6,54 +6,43 @@ namespace horus\command\lists\mute;
 
 use CortexPE\Commando\args\RawStringArgument;
 use CortexPE\Commando\BaseCommand;
+use CortexPE\Commando\exception\ArgumentOrderException;
 use pocketmine\command\CommandSender;
-use pocketmine\console\ConsoleCommandSender;
-use pocketmine\permission\DefaultPermissions;
-use saru\core\Core;
-use saru\core\database\QueryManager;
-use saru\core\network\Network;
+use pocketmine\Server;
+use saru\core\database\Database;
 use saru\core\player\CustomPlayer;
-use saru\core\utils\gamedata\CustomPermissions;
-use saru\core\utils\PlayerUtils;
 
-class UnmuteCommand extends BaseCommand {
+final class UnmuteCommand extends BaseCommand {
 
-	protected function prepare(): void {
-		$this->setPermission(CustomPermissions::MUTE_COMMAND->value);
-		$this->setPermission(DefaultPermissions::ROOT_CONSOLE);
-
-		$this->registerArgument(0, new RawStringArgument("player"));
+	protected function prepare() : void {
+		try {
+			$this->registerArgument(0, new RawStringArgument('player', true));
+		} catch (ArgumentOrderException $e) {
+			Server::getInstance()->getLogger()->error($e->getMessage());
+		}
 	}
 
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args): void {
-		if (!$sender->hasPermission(CustomPermissions::MUTE_COMMAND->value) && !$sender instanceof ConsoleCommandSender) {
-			$sender->sendMessage("CMD_DEFAULT_MISSING_PERMISSION");
+	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
+		if (!$sender instanceof CustomPlayer) return;
+		if (!$sender->getRank()->isStaff()) {
+			$sender->sendErrorMessage('CMD_DEFAULT_MISSING_PERMISSION');
 			return;
 		}
 
-		$targetName = $args[0];
-		$target = Network::getOnlinePlayerByPrefix($targetName);
+		$name = (string) ($args['player'] ?? '');
+		if ($name === '') return;
 
-		// Technically, if he has the CustomPlayer instance, he is online.
-		if ($target instanceof CustomPlayer || $target->isOnline()) {
-			$target->unmute();
-		} else {
-			$playerInfo = Network::getOfflinePlayerInformation($targetName);
-			if (empty($playerInfo)) {
-				$sender->sendMessage("ERROR" . "This player doesn't exist.");
-				return;
-			}
+		$provider = Database::getProvider();
+		if ($provider === null) return;
 
-			// If he can mute, he can unmute
-			if (!PlayerUtils::canApplySanction($sender, $target, "mute")) {
-				return;
-			}
-
-			Core::getInstance()->getProvider()->execute(QueryManager::get("sanction.mute.remove"), [
-				"player_id" => $playerInfo["id"]
-			]);
+		$rows = $provider->executeSelect('player.offline', ['name' => $name]);
+		if (empty($rows)) {
+			$sender->sendErrorMessage('CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS');
+			return;
 		}
 
-		// ToDo : Discord webhook
+		$playerId = (int) ($rows[0]['player_id'] ?? 0);
+		$provider->executeChange('sanction.mute.remove', ['player_id' => $playerId]);
+		$sender->sendLocalizedMessage('CMD_UNMUTE_SUCCESS', [$name]);
 	}
 }

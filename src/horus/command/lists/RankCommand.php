@@ -5,77 +5,41 @@ declare(strict_types=1);
 namespace horus\command\lists;
 
 use CortexPE\Commando\args\RawStringArgument;
-use CortexPE\Commando\args\TargetPlayerArgument;
 use CortexPE\Commando\BaseCommand;
+use CortexPE\Commando\exception\ArgumentOrderException;
 use pocketmine\command\CommandSender;
-use saru\core\Core;
-use saru\core\network\Network;
+use pocketmine\Server;
 use saru\core\player\CustomPlayer;
 use saru\core\player\ERank;
-use saru\core\utils\gamedata\CustomPermissions;
 
-class RankCommand extends BaseCommand {
+final class RankCommand extends BaseCommand {
 
 	protected function prepare() : void {
-		$this->setPermission(CustomPermissions::RANK_COMMAND->value);
-
-		$this->registerArgument(0, new TargetPlayerArgument());
-		$this->registerArgument(1, new RawStringArgument("rank"));
+		try {
+			$this->registerArgument(0, new RawStringArgument('player', true));
+			$this->registerArgument(1, new RawStringArgument('rank', true));
+		} catch (ArgumentOrderException $e) {
+			Server::getInstance()->getLogger()->error($e->getMessage());
+		}
 	}
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		if (!$sender->hasPermission(CustomPermissions::RANK_COMMAND->value)) {
-			$sender->sendMessage("CMD_DEFAULT_MISSING_PERMISSION");
+		if (!$sender instanceof CustomPlayer) return;
+		if (!$sender->getRank()->isStaff()) {
+			$sender->sendErrorMessage('CMD_DEFAULT_MISSING_PERMISSION');
 			return;
 		}
 
-		$targetName = $args["player"];
-		$rankInput = strtolower($args["rank"]);
+		$name = (string) ($args['player'] ?? '');
+		$rankStr = (string) ($args['rank'] ?? '');
 
-		$rankMap = [
-			"guest" => ERank::RANK_GUEST,
-			"booster" => ERank::RANK_BOOSTER,
-			"partner" => ERank::RANK_PARTNER,
-			"vip" => ERank::RANK_VIP,
-			"mvp" => ERank::RANK_MVP,
-			"monkey" => ERank::RANK_MONKEY,
-			"helper" => ERank::RANK_HELPER,
-			"mod" => ERank::RANK_MODERATOR,
-			"team" => ERank::RANK_TEAM,
-			"admin" => ERank::RANK_ADMIN,
-		];
-
-		if (!array_key_exists($rankInput, $rankMap)) {
-			$sender->sendMessage("ERROR: Invalid rank provided.");
-			return;
-		}
-
-		$rank = $rankMap[$rankInput];
-		$target = Network::getOnlinePlayerByPrefix($targetName);
-
-		if ($target instanceof CustomPlayer && $target->isOnline()) {
+		$target = Server::getInstance()->getPlayerExact($name);
+		if ($target instanceof CustomPlayer) {
+			$rank = ERank::tryFrom($rankStr) ?? ERank::RANK_GUEST;
 			$target->setRank($rank);
-			$target->sendToastNotification("Bonne nouvelle ou mauvaise nouvelle ?", "Tu as reçu un nouveau rank ;)");
-			return;
+			$target->sendLocalizedMessage('RANK_TITLE');
+			$target->sendLocalizedMessage('RANK_CONTENT', [$rank->getDisplayName()]);
+			$sender->sendLocalizedMessage('CMD_RANK_SUCCESS', [$target->getDisplayName(), $rank->getDisplayName()]);
 		}
-
-		$playerInfo = Network::getOfflinePlayerInformation($targetName);
-		if (empty($playerInfo)) {
-			$sender->sendMessage("ERROR: This player doesn't exist.");
-			return;
-		}
-
-		if ($playerInfo["role"] === ($rank?->getDisplayName())) {
-			$sender->sendMessage("INFO: Player already has this rank.");
-			return;
-		}
-
-		Core::getInstance()->getProvider()->execute("player.role.update", [
-			"role" => $rank?->getDisplayName(),
-			"player_id" => $playerInfo["player_id"],
-		]);
-
-		// ToDo : Discord webhook
-		$sender->sendMessage("SUCCESS: Updated rank for {$targetName}.");
 	}
 }

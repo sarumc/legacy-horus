@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace horus\command;
 
 use CortexPE\Commando\PacketHooker;
-use horus\command\lists\mute\MuteCommand;
-use horus\command\lists\ReportCommand;
-use horus\command\lists\ban\UnbanCommand;
-use horus\command\lists\mute\UnmuteCommand;
-use horus\command\lists\WarnCommand;
-use horus\command\lists\RankCommand;
 use horus\command\lists\ban\BanCommand;
+use horus\command\lists\ban\UnbanCommand;
+use horus\command\lists\KickCommand;
+use horus\command\lists\mute\MuteCommand;
+use horus\command\lists\mute\UnmuteCommand;
+use horus\command\lists\RankCommand;
+use horus\command\lists\ReportCommand;
+use horus\command\lists\WarnCommand;
 use horus\Horus;
 use pocketmine\permission\DefaultPermissions;
 use pocketmine\permission\Permission;
@@ -34,6 +35,7 @@ final class CommandLoader {
 			new UnmuteCommand($plugin, "unmute", "Unmute a player"),
 
 			new WarnCommand($plugin, "warn", "Warn a player"),
+			new KickCommand($plugin, 'kick', 'Kick a player'),
 			new ReportCommand($plugin, "report", "Report a player"),
 
 			new RankCommand($plugin, "rank", "Sets rank to a player"),

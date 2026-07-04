@@ -6,66 +6,42 @@ namespace horus\command\lists;
 
 use CortexPE\Commando\args\RawStringArgument;
 use CortexPE\Commando\BaseCommand;
+use CortexPE\Commando\exception\ArgumentOrderException;
 use pocketmine\command\CommandSender;
-use pocketmine\console\ConsoleCommandSender;
-use pocketmine\permission\DefaultPermissions;
-use saru\core\Core;
-use saru\core\database\models\warn\EWarnType;
-use saru\core\database\QueryManager;
-use saru\core\network\Network;
+use pocketmine\Server;
+use saru\core\command\args\TargetPlayerArgument;
 use saru\core\player\CustomPlayer;
-use saru\core\utils\gamedata\CustomPermissions;
 use saru\core\utils\PlayerUtils;
 
-class WarnCommand extends BaseCommand {
+final class WarnCommand extends BaseCommand {
 
-	protected function prepare(): void {
-		$this->setPermission(CustomPermissions::WARN_COMMAND->value);
-		$this->setPermission(DefaultPermissions::ROOT_CONSOLE);
-
-		$this->registerArgument(0, new RawStringArgument("player"));
-		$this->registerArgument(1, new RawStringArgument("type"));
-		$this->registerArgument(2, new RawStringArgument("reason", true));
+	protected function prepare() : void {
+		try {
+			$this->registerArgument(0, new TargetPlayerArgument(true));
+			$this->registerArgument(1, new RawStringArgument('reason', true));
+		} catch (ArgumentOrderException $e) {
+			Server::getInstance()->getLogger()->error($e->getMessage());
+		}
 	}
 
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args): void {
-		if (!$sender->hasPermission(CustomPermissions::WARN_COMMAND->value) && !$sender instanceof ConsoleCommandSender) {
-			$sender->sendMessage("CMD_DEFAULT_MISSING_PERMISSION");
+	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
+		if (!$sender instanceof CustomPlayer) return;
+		if (!$sender->getRank()->isStaff()) {
+			$sender->sendErrorMessage('CMD_DEFAULT_MISSING_PERMISSION');
 			return;
 		}
 
-		$targetName = $args[0];
-		$warnType = $args[1];
-		$reason = implode(" ", array_slice($args, 2)) ?: "None";
-
-		$target = Network::getOnlinePlayerByPrefix($targetName);
-
-		// Technically, if he has the CustomPlayer instance, he is online.
-		if ($target instanceof CustomPlayer || $target->isOnline()) {
-			$target->warn($target, $warnType, $reason);
-		} else {
-			$playerInfo = Network::getOfflinePlayerInformation($targetName);
-			if (empty($playerInfo)) {
-				$sender->sendMessage("ERROR" . "This player doesn't exist.");
-				return;
-			}
-
-			if (!EWarnType::tryFrom($warnType)) {
-				throw new \InvalidArgumentException("Invalid warn type: $warnType");
-			}
-
-			if (!PlayerUtils::canApplySanction($sender, $target, "warn")) {
-				return;
-			}
-
-			Core::getInstance()->getProvider()->execute(QueryManager::get("sanction.warn.apply"), [
-				"player_id" => $playerInfo["player_id"],
-				"staff_id" => $sender instanceof CustomPlayer ? $sender->playerId : -1,
-				"type" => $warnType,
-				"reason" => $reason
-			]);
+		$target = $args['player'] ?? null;
+		if (!($target instanceof CustomPlayer)) {
+			$sender->sendErrorMessage('CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS');
+			return;
 		}
 
-		// ToDo : Discord webhook
+		if (!PlayerUtils::canApplySanction($sender, $target, 'warn')) return;
+
+		$reason = (string) ($args['reason'] ?? 'No reason');
+		$target->warn($sender, 'OTHER', $reason);
+
+		$sender->sendLocalizedMessage('CMD_WARN_SUCCESS', [$target->getDisplayName(), $reason]);
 	}
 }

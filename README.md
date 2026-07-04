@@ -1,56 +1,115 @@
-<p align="center"><img src="https://github.com/user-attachments/assets/56e4947f-1c84-486c-be5f-7105d1fa4264" alt="logo" /></p>
-
 # Horus
 
-Horus is a private anti-cheat for Minecraft: Bedrock Edition servers (used by my own network named Saru).  
-This anticheat was also sold for Valea server which is owned by @xKaOz, a perfect friend of ours.
+Anti-cheat & moderation plugin for SaruMC. Depends on `Core`.
 
----
+Named after the falcon god — watching every player. 👀
 
-## Why « Horus »?
+## Anti-Cheat (29 checks)
 
-Horus is the son of Osiris and Isis, the divine child of the sacred triad. He is one of the many gods associated with the falcon.  
-His name means “he who is above.”  
-That's simply why I called it Horus — because an AntiCheat is above everything and watching you during your experience on the server. 👀
+### Combat (12)
+| Check | Description |
+|-------|-------------|
+| Reach A | Distance exceeds ping-adjusted limit |
+| Reach B | Horizontal distance + target behavior analysis |
+| KillAura A | Multiple entities hit in same tick |
+| KillAura B | Hits without arm-swing animation |
+| AutoClicker A | CPS > 20 |
+| AutoClicker B | High CPS over 10-second window |
+| AutoClicker C | CPS spikes between ticks |
+| AutoClicker D | Quick return to high CPS after dip |
+| AutoClicker E | Inhumanly consistent click variance |
+| Criticals A | Fake crits — on ground or ascending |
+| Scaffold A | Fast block placement while moving on edges |
+| Velocity A | AntiKnockback — canceled damage velocity |
 
----
+### Movement (10)
+| Check | Description |
+|-------|-------------|
+| Fly A | Ascending/hovering without ground |
+| Fly B | Large vertical jumps without damage |
+| Speed A | Horizontal speed > vanilla limit |
+| Speed B | Strafe — instant >90° direction change |
+| Timer A | Packets faster than 20 TPS |
+| NoFall A | Fall damage avoided via fake ground |
+| Glide A | Near-zero descent while falling |
+| NoClip A | Phasing through solid blocks * |
+| Jesus A | Walking on water/lava surface |
+| AirJump A | Positive Y velocity while in air |
 
-## Planned Features
+\* Throttled to every 4th move event.
 
-- [ ] Banwaves
-- [x] Configurable checks
+### Packet (5)
+| Check | Description |
+|-------|-------------|
+| BadPackets A | Pitch > 91°, yaw > 361°, out-of-world positions |
+| BadPackets B | >4 auth/move packets per tick |
+| BadPackets C | Self-damage or attacker >8 blocks away |
+| BadPackets D | >15 inventory actions per 200ms |
+| BadPackets E | Glide without elytra, spoofed input flags |
 
----
+### World (1)
+| Check | Description |
+|-------|-------------|
+| Nuker A | >8 blocks broken per second * |
 
-## Current Detections
+\* Throttled to every 2nd break event.
 
-All detections are modular and configurable via settings. You can disable a specific check type (e.g. Xray) if you don’t need it.
+### Misc (1)
+| Check | Description |
+|-------|-------------|
+| ChatFilter | AntiSpam, AntiLink, Cooldown, AntiBadwords |
 
-| Category        | Check ID | Description                                                                                                           |
-|-----------------|----------|-----------------------------------------------------------------------------------------------------------------------|
-| **Reach**       | **A**    | Detects if a player attacks from a distance beyond allowed range (based on ping and position calculations)            |
-|                 | **B**    | Evaluates horizontal distance and target behavior (e.g., sprinting, looking direction) to determine if reach is legit |
-| **KillAura**    | **A**    | Flags players who hit multiple entities in the same server tick                                                       |
-|                 | **B**    | Detects hits performed without arm swing animation (common in hacked clients)                                         |
-| **AutoClicker** | **A**    | Detects players exceeding an abnormally high CPS threshold (> 20 CPS)                                                 |
-|                 | **B**    | Tracks high CPS over a 10-second sliding window                                                                       |
-|                 | **C**    | Detects sudden spikes in CPS between ticks                                                                            |
-|                 | **D**    | Flags players who quickly return to high CPS after a dip                                                              |
-|                 | **E**    | Analyzes CPS variance for inhumanly consistent clicking patterns                                                      |
-| **Aim**         | **A**    | *(Coming soon...)*                                                                                                    |
-| **ChatFilter**  | —        | AntiSpam, AntiLink, Cooldown, AntiBadwords                                                                            |
+Each check has configurable max violations. On exceed: ban + kick.
 
-Each detection has its own violation threshold (default: 5), and actions like alerts or kicks are triggered once exceeded.
+## Moderation Commands (8)
 
----
+| Command | Description |
+|---------|-------------|
+| `/ban <player> [days] [reason]` | Ban a player |
+| `/unban <player>` | Unban by name |
+| `/mute <player> [minutes] [reason]` | Mute a player |
+| `/unmute <player>` | Unmute by name |
+| `/kick <player> [reason]` | Kick from server |
+| `/warn <player> [reason]` | Warn a player |
+| `/report <player> [reason]` | Report a player |
+| `/rank <player> <rank>` | Set player rank |
 
-## 📜 License
+All commands use Commando arguments, `Database::getProvider()`, and go through
+`PlayerUtils::canApplySanction()` for hierarchy checks.
 
-This project is licensed under the **GNU LGPL v3.0 or later**.  
-See the `LICENSE` file for more details.
+## Architecture
 
----
+```
+horus/
+├── check/
+│   ├── Check.php              # Base: fail(), getMaxViolations(), onEvent(), onPacket()
+│   ├── CheckManager.php       # Registry of all 29 checks
+│   ├── combat/                # Reach, KillAura, AutoClicker, Criticals, Scaffold, Velocity
+│   ├── movement/              # Fly, Speed, Timer, NoFall, Glide, NoClip, Jesus, AirJump
+│   ├── packet/badpackets/     # A-E: invalid packets, spam, self-damage, container, flags
+│   ├── world/nuker/           # Fast block break
+│   └── misc/ChatFilter.php
+├── command/
+│   ├── CommandLoader.php      # Registers all 8 commands
+│   └── lists/                 # Ban, Unban, Mute, Unmute, Kick, Warn, Report, Rank
+├── listener/
+│   ├── SessionListener.php    # PreLogin ban cache, Join session create, Quit cleanup
+│   └── PlayerListener.php     # Routes events+packets to CheckManager
+├── player/
+│   ├── PlayerSession.php      # Per-player: violations, click data, hit data
+│   ├── PlayerSessionManager.php
+│   └── data/                  # ClickData, HitData tracking
+├── task/async/                # Banwords file watcher
+└── utils/                     # ChatUtils, MathUtils (stddev, kurtosis, skewness), TimeUtils
+```
 
-## ✨ Credits
+## Performance
 
-Developed for the **Horus** project — a modular and extensible anticheat for PocketMine-MP.
+- **Ban cache**: in-memory UUID→ban map, no per-login DB query
+- **NoClipA**: throttled to every 4th move event
+- **NukerA**: throttled to every 2nd break event
+
+## Dependencies
+
+- `Core` plugin — `saru\core\database\Database`, `CustomPlayer`, `PlayerUtils`, `TranslationManager`
+- `CortexPE/Commando` — command framework

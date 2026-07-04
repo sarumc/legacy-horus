@@ -1,5 +1,24 @@
 <?php
 
+/*
+ *      __   __  _______  ______    __   __  _______
+ *     |  | |  ||       ||    _ |  |  | |  ||       |
+ *     |  |_|  ||   _   ||   | ||  |  | |  ||  _____|
+ *     |       ||  | |  ||   |_||_ |  |_|  || |_____
+ *     |       ||  |_|  ||    __  ||       ||_____  |
+ *     |   _   ||       ||   |  | ||       | _____| |
+ *     |__| |__||_______||___|  |_||_______||_______|
+ *
+ * Project: Horus - Anticheat for PocketMine-MP
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types=1);
 
 namespace horus\check;
@@ -36,59 +55,59 @@ use horus\check\world\nuker\NukerA;
 
 final class CheckManager
 {
-    /** @var Check[] */
-    private array $checks = [];
+	/** @var Check[] */
+	private array $checks = [];
 
-    public function __construct()
-    {
-        $this->register(new ReachA());
-        $this->register(new ReachB());
-        $this->register(new KillAuraA());
-        $this->register(new KillAuraB());
-        $this->register(new AutoClickerA());
-        $this->register(new AutoClickerB());
-        $this->register(new AutoClickerC());
-        $this->register(new AutoClickerD());
-        $this->register(new AutoClickerE());
-        $this->register(new CriticalsA());
-        $this->register(new ScaffoldA());
-        $this->register(new VelocityA());
+	public function __construct()
+	{
+		$this->register(new ReachA());
+		$this->register(new ReachB());
+		$this->register(new KillAuraA());
+		$this->register(new KillAuraB());
+		$this->register(new AutoClickerA());
+		$this->register(new AutoClickerB());
+		$this->register(new AutoClickerC());
+		$this->register(new AutoClickerD());
+		$this->register(new AutoClickerE());
+		$this->register(new CriticalsA());
+		$this->register(new ScaffoldA());
+		$this->register(new VelocityA());
 
-        $this->register(new FlyA());
-        $this->register(new FlyB());
-        $this->register(new SpeedA());
-        $this->register(new SpeedB());
-        $this->register(new TimerA());
-        $this->register(new NoFallA());
-        $this->register(new GlideA());
-        $this->register(new NoClipA());
-        $this->register(new JesusA());
-        $this->register(new AirJumpA());
+		$this->register(new FlyA());
+		$this->register(new FlyB());
+		$this->register(new SpeedA());
+		$this->register(new SpeedB());
+		$this->register(new TimerA());
+		$this->register(new NoFallA());
+		$this->register(new GlideA());
+		$this->register(new NoClipA());
+		$this->register(new JesusA());
+		$this->register(new AirJumpA());
 
-        $this->register(new NukerA());
+		$this->register(new NukerA());
 
-        $this->register(new BadPacketsA());
-        $this->register(new BadPacketsB());
-        $this->register(new BadPacketsC());
-        $this->register(new BadPacketsD());
-        $this->register(new BadPacketsE());
+		$this->register(new BadPacketsA());
+		$this->register(new BadPacketsB());
+		$this->register(new BadPacketsC());
+		$this->register(new BadPacketsD());
+		$this->register(new BadPacketsE());
 
-        $this->register(new ChatFilter());
-    }
+		$this->register(new ChatFilter());
+	}
 
-    private function register(Check $check): void
-    {
-        $this->checks[$check->getName()] = $check;
-    }
+	private function register(Check $check) : void
+	{
+		$this->checks[$check->getName()] = $check;
+	}
 
-    public function getCheckByName(string $name): ?Check
-    {
-        return $this->checks[$name] ?? null;
-    }
+	public function getCheckByName(string $name) : ?Check
+	{
+		return $this->checks[$name] ?? null;
+	}
 
-    /** @return Check[] */
-    public function getChecks(): array
-    {
-        return $this->checks;
-    }
+	/** @return Check[] */
+	public function getChecks() : array
+	{
+		return $this->checks;
+	}
 }

@@ -34,34 +34,34 @@ use function is_null;
 
 class PlayerListener implements Listener
 {
-    public function onDamage(EntityDamageEvent $event): void
-    {
-        $this->handleEvent($event->getEntity(), $event);
-    }
+	public function onDamage(EntityDamageEvent $event) : void
+	{
+		$this->handleEvent($event->getEntity(), $event);
+	}
 
-    public function onChat(PlayerChatEvent $event): void
-    {
-        $this->handleEvent($event->getPlayer(), $event);
-    }
+	public function onChat(PlayerChatEvent $event) : void
+	{
+		$this->handleEvent($event->getPlayer(), $event);
+	}
 
-    public function onReceive(DataPacketReceiveEvent $event): void
-    {
-        $this->handleEvent($event->getOrigin()->getPlayer(), $event->getPacket());
-    }
+	public function onReceive(DataPacketReceiveEvent $event) : void
+	{
+		$this->handleEvent($event->getOrigin()->getPlayer(), $event->getPacket());
+	}
 
-    private function handleEvent($player, $event): void
-    {
-        if (!$player instanceof CustomPlayer) {
-            return;
-        }
+	private function handleEvent($player, $event) : void
+	{
+		if (!$player instanceof CustomPlayer) {
+			return;
+		}
 
-        $session = Horus::getInstance()->getSessionManager()->getSession($player);
-        if (is_null($session)) {
-            return;
-        }
+		$session = Horus::getInstance()->getSessionManager()->getSession($player);
+		if (is_null($session)) {
+			return;
+		}
 
-        if (Horus::getInstance()->hasGoodTps() && $player->getNetworkSession()->getPing() <= 150) {
-            $session->check($event);
-        }
-    }
+		if (Horus::getInstance()->hasGoodTps() && $player->getNetworkSession()->getPing() <= 150) {
+			$session->check($event);
+		}
+	}
 }

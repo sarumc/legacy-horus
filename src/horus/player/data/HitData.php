@@ -28,16 +28,16 @@ use saru\core\player\CustomPlayer;
 
 class HitData extends PlayerData
 {
-    public int $lastAttackTick = 0;
-    public CustomPlayer $lastEntityHit;
+	public int $lastAttackTick = 0;
+	public CustomPlayer $lastEntityHit;
 
-    public function getLastAttackTick(): int
-    {
-        return $this->lastAttackTick;
-    }
+	public function getLastAttackTick() : int
+	{
+		return $this->lastAttackTick;
+	}
 
-    public function lastEntityHit(): CustomPlayer
-    {
-        return $this->lastEntityHit;
-    }
+	public function lastEntityHit() : CustomPlayer
+	{
+		return $this->lastEntityHit;
+	}
 }

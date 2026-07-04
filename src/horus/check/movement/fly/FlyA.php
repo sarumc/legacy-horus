@@ -1,5 +1,24 @@
 <?php
 
+/*
+ *      __   __  _______  ______    __   __  _______
+ *     |  | |  ||       ||    _ |  |  | |  ||       |
+ *     |  |_|  ||   _   ||   | ||  |  | |  ||  _____|
+ *     |       ||  | |  ||   |_||_ |  |_|  || |_____
+ *     |       ||  |_|  ||    __  ||       ||_____  |
+ *     |   _   ||       ||   |  | ||       | _____| |
+ *     |__| |__||_______||___|  |_||_______||_______|
+ *
+ * Project: Horus - Anticheat for PocketMine-MP
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types=1);
 
 namespace horus\check\movement\fly;
@@ -13,46 +32,46 @@ use saru\core\player\CustomPlayer;
 
 final class FlyA extends Check
 {
-    public function __construct()
-    {
-        parent::__construct('Detects illegal flight without being on ground or in creative');
-    }
+	public function __construct()
+	{
+		parent::__construct('Detects illegal flight without being on ground or in creative');
+	}
 
-    public function getMaxViolations(): int
-    {
-        return 8;
-    }
+	public function getMaxViolations() : int
+	{
+		return 8;
+	}
 
-    public function onEvent(PlayerSession $session, Event $event): void
-    {
-        if (!$event instanceof PlayerMoveEvent) {
-            return;
-        }
-        $player = $session->getPlayer();
-        if (!$player instanceof CustomPlayer) {
-            return;
-        }
-        if ($player->isCreative() || $player->isSpectator()) {
-            return;
-        }
-        if ($player->isOnGround()) {
-            return;
-        }
-        if ($player->getAllowFlight()) {
-            return;
-        }
+	public function onEvent(PlayerSession $session, Event $event) : void
+	{
+		if (!$event instanceof PlayerMoveEvent) {
+			return;
+		}
+		$player = $session->getPlayer();
+		if (!$player instanceof CustomPlayer) {
+			return;
+		}
+		if ($player->isCreative() || $player->isSpectator()) {
+			return;
+		}
+		if ($player->isOnGround()) {
+			return;
+		}
+		if ($player->getAllowFlight()) {
+			return;
+		}
 
-        $from = $event->getFrom();
-        $to   = $event->getTo();
-        $dy   = $to->y - $from->y;
+		$from = $event->getFrom();
+		$to = $event->getTo();
+		$dy = $to->y - $from->y;
 
-        // Ascending or hovering without being on ground
-        if ($dy >= -0.001 && !$player->isOnGround() && !$player->isSwimming() && !$player->isGliding()) {
-            $this->fail($session);
-        }
-    }
+		// Ascending or hovering without being on ground
+		if ($dy >= -0.001 && !$player->isOnGround() && !$player->isSwimming() && !$player->isGliding()) {
+			$this->fail($session);
+		}
+	}
 
-    public function onPacket(PlayerSession $session, DataPacket $packet): void
-    {
-    }
+	public function onPacket(PlayerSession $session, DataPacket $packet) : void
+	{
+	}
 }

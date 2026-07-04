@@ -25,15 +25,15 @@ namespace horus\player;
 
 abstract class PlayerData
 {
-    private PlayerSession $session;
+	private PlayerSession $session;
 
-    public function __construct(PlayerSession $session)
-    {
-        $this->session = $session;
-    }
+	public function __construct(PlayerSession $session)
+	{
+		$this->session = $session;
+	}
 
-    public function getSession(): PlayerSession
-    {
-        return $this->session;
-    }
+	public function getSession() : PlayerSession
+	{
+		return $this->session;
+	}
 }

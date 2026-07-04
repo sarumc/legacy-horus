@@ -31,84 +31,90 @@ use horus\player\PlayerSessionManager;
 use horus\task\async\UpdateBanwordsTask;
 use pocketmine\plugin\PluginBase;
 use pocketmine\utils\SingletonTrait;
+use function array_filter;
+use function array_map;
+use function explode;
+use function file_exists;
+use function file_get_contents;
+use function filesize;
 
 final class Horus extends PluginBase
 {
-    use SingletonTrait;
+	use SingletonTrait;
 
-    public const PREFIX = __CLASS__;
+	public const PREFIX = __CLASS__;
 
-    public static array $banwords = [];
-    public static int $banwordsFileSize = 0;
+	public static array $banwords = [];
+	public static int $banwordsFileSize = 0;
 
-    private PlayerSessionManager $sessionManager;
-    private CheckManager $checkManager;
+	private PlayerSessionManager $sessionManager;
+	private CheckManager $checkManager;
 
-    public function onLoad(): void
-    {
-        self::setInstance($this);
+	public function onLoad() : void
+	{
+		self::setInstance($this);
 
-        $this->checkManager = new CheckManager();
-        $this->sessionManager = new PlayerSessionManager($this);
-    }
+		$this->checkManager = new CheckManager();
+		$this->sessionManager = new PlayerSessionManager($this);
+	}
 
-    public function onEnable(): void
-    {
-        $this->loadBanwords();
-        CommandLoader::loadCommands($this);
+	public function onEnable() : void
+	{
+		$this->loadBanwords();
+		CommandLoader::loadCommands($this);
 
-        $this->getServer()->getPluginManager()->registerEvents(new SessionListener(), $this);
-        $this->getServer()->getPluginManager()->registerEvents(new PlayerListener(), $this);
-    }
+		$this->getServer()->getPluginManager()->registerEvents(new SessionListener(), $this);
+		$this->getServer()->getPluginManager()->registerEvents(new PlayerListener(), $this);
+	}
 
-    private function loadBanwords(): void
-    {
-        $directoryPath = __DIR__ . "/../../resources/";
-        $filePath = $directoryPath . "banwords.txt";
+	private function loadBanwords() : void
+	{
+		$directoryPath = __DIR__ . "/../../resources/";
+		$filePath = $directoryPath . "banwords.txt";
 
-        if (file_exists($filePath)) {
-            $content = file_get_contents($filePath);
-            Horus::$banwords = array_filter(array_map('trim', explode("\n", $content)));
-            Horus::$banwordsFileSize = filesize($filePath);
-        } else {
-            Horus::$banwords = [];
-            Horus::$banwordsFileSize = 0;
-        }
+		if (file_exists($filePath)) {
+			$content = file_get_contents($filePath);
+			Horus::$banwords = array_filter(array_map('trim', explode("\n", $content)));
+			Horus::$banwordsFileSize = filesize($filePath);
+		} else {
+			Horus::$banwords = [];
+			Horus::$banwordsFileSize = 0;
+		}
 
-        $this->getLogger()->info("Loading banwords from:" . $filePath);
+		$this->getLogger()->info("Loading banwords from:" . $filePath);
 
-        self::$banwordsFileSize = file_exists($filePath) ? filesize($filePath) : 0;
-        $this->getScheduler()->scheduleRepeatingTask(
-            new class ($filePath) extends \pocketmine\scheduler\Task {
-                private string $path;
+		self::$banwordsFileSize = file_exists($filePath) ? filesize($filePath) : 0;
+		$this->getScheduler()->scheduleRepeatingTask(
+			new class ($filePath) extends \pocketmine\scheduler\Task {
+				private string $path;
 
-                public function __construct(string $path)
-                {
-                    $this->path = $path;
-                }
+				public function __construct(string $path)
+				{
+					$this->path = $path;
+				}
 
-                public function onRun(): void
-                {
-                    $task = new UpdateBanwordsTask($this->path, Horus::$banwordsFileSize);
-                    \pocketmine\Server::getInstance()->getAsyncPool()->submitTask($task);
-                }
-            },
-            1728000 // Once every 24 hours (20 ticks/sec * 60 sec * 60 min * 24 hr)
-        );
-    }
+				public function onRun() : void
+				{
+					$task = new UpdateBanwordsTask($this->path, Horus::$banwordsFileSize);
+					\pocketmine\Server::getInstance()->getAsyncPool()->submitTask($task);
+				}
+			},
+			1728000 // Once every 24 hours (20 ticks/sec * 60 sec * 60 min * 24 hr)
+		);
+	}
 
-    public function getSessionManager(): PlayerSessionManager
-    {
-        return $this->sessionManager;
-    }
+	public function getSessionManager() : PlayerSessionManager
+	{
+		return $this->sessionManager;
+	}
 
-    public function getCheckManager(): CheckManager
-    {
-        return $this->checkManager;
-    }
+	public function getCheckManager() : CheckManager
+	{
+		return $this->checkManager;
+	}
 
-    public function hasGoodTps(): bool
-    {
-        return $this->getServer()->getTicksPerSecondAverage() > 19.0;
-    }
+	public function hasGoodTps() : bool
+	{
+		return $this->getServer()->getTicksPerSecondAverage() > 19.0;
+	}
 }

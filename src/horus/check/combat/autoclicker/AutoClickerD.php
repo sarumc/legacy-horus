@@ -36,46 +36,46 @@ use function time;
 
 class AutoClickerD extends Check
 {
-    private int $lastCps = 0;
-    private int $lastCpsTime = 0;
+	private int $lastCps = 0;
+	private int $lastCpsTime = 0;
 
-    public function __construct()
-    {
-        parent::__construct("Detects inhumanly fast CPS recovery");
-    }
+	public function __construct()
+	{
+		parent::__construct("Detects inhumanly fast CPS recovery");
+	}
 
-    public function getMaxViolations(): int
-    {
-        return 5;
-    }
+	public function getMaxViolations() : int
+	{
+		return 5;
+	}
 
-    public function onEvent(PlayerSession $session, Event $event): void
-    {
-    }
+	public function onEvent(PlayerSession $session, Event $event) : void
+	{
+	}
 
-    public function onPacket(PlayerSession $session, DataPacket $packet): void
-    {
-        if ($packet instanceof InventoryTransactionPacket) {
-            if ($packet->trData instanceof UseItemOnEntityTransactionData) {
-                if ($packet->trData->getActionType() === UseItemOnEntityTransactionData::ACTION_ATTACK) {
-                    $this->checkRecovery($session);
-                }
-            }
-        } elseif (($packet instanceof LevelSoundEventPacket && $packet->sound === LevelSoundEvent::ATTACK_NODAMAGE)) {
-            $this->checkRecovery($session);
-        }
-    }
+	public function onPacket(PlayerSession $session, DataPacket $packet) : void
+	{
+		if ($packet instanceof InventoryTransactionPacket) {
+			if ($packet->trData instanceof UseItemOnEntityTransactionData) {
+				if ($packet->trData->getActionType() === UseItemOnEntityTransactionData::ACTION_ATTACK) {
+					$this->checkRecovery($session);
+				}
+			}
+		} elseif (($packet instanceof LevelSoundEventPacket && $packet->sound === LevelSoundEvent::ATTACK_NODAMAGE)) {
+			$this->checkRecovery($session);
+		}
+	}
 
-    private function checkRecovery(PlayerSession $session): void
-    {
-        $currentTime = time();
-        $session->clickData->addCps();
+	private function checkRecovery(PlayerSession $session) : void
+	{
+		$currentTime = time();
+		$session->clickData->addCps();
 
-        if ($this->lastCps > 0 && ($session->clickData->getCps() > 15) && ($currentTime - $this->lastCpsTime) < 3) {
-            $this->fail($session);
-        }
+		if ($this->lastCps > 0 && ($session->clickData->getCps() > 15) && ($currentTime - $this->lastCpsTime) < 3) {
+			$this->fail($session);
+		}
 
-        $this->lastCps = $session->clickData->getCps();
-        $this->lastCpsTime = $currentTime;
-    }
+		$this->lastCps = $session->clickData->getCps();
+		$this->lastCpsTime = $currentTime;
+	}
 }

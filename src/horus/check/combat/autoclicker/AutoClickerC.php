@@ -34,41 +34,41 @@ use pocketmine\network\mcpe\protocol\types\LevelSoundEvent;
 
 class AutoClickerC extends Check
 {
-    private int $lastCps = 0;
+	private int $lastCps = 0;
 
-    public function __construct()
-    {
-        parent::__construct("Detects sudden CPS spikes");
-    }
+	public function __construct()
+	{
+		parent::__construct("Detects sudden CPS spikes");
+	}
 
-    public function getMaxViolations(): int
-    {
-        return 5;
-    }
+	public function getMaxViolations() : int
+	{
+		return 5;
+	}
 
-    public function onEvent(PlayerSession $session, Event $event): void
-    {
-    }
+	public function onEvent(PlayerSession $session, Event $event) : void
+	{
+	}
 
-    public function onPacket(PlayerSession $session, DataPacket $packet): void
-    {
-        if ($packet instanceof InventoryTransactionPacket) {
-            if ($packet->trData instanceof UseItemOnEntityTransactionData) {
-                if ($packet->trData->getActionType() === UseItemOnEntityTransactionData::ACTION_ATTACK) {
-                    $this->checkSpike($session);
-                }
-            }
-        } elseif (($packet instanceof LevelSoundEventPacket && $packet->sound === LevelSoundEvent::ATTACK_NODAMAGE)) {
-            $this->checkSpike($session);
-        }
-    }
+	public function onPacket(PlayerSession $session, DataPacket $packet) : void
+	{
+		if ($packet instanceof InventoryTransactionPacket) {
+			if ($packet->trData instanceof UseItemOnEntityTransactionData) {
+				if ($packet->trData->getActionType() === UseItemOnEntityTransactionData::ACTION_ATTACK) {
+					$this->checkSpike($session);
+				}
+			}
+		} elseif (($packet instanceof LevelSoundEventPacket && $packet->sound === LevelSoundEvent::ATTACK_NODAMAGE)) {
+			$this->checkSpike($session);
+		}
+	}
 
-    private function checkSpike(PlayerSession $session): void
-    {
-        $session->clickData->addCps();
-        if ($this->lastCps > 0 && ($session->clickData->getCps() - $this->lastCps) > 10) {
-            $this->fail($session);
-        }
-        $this->lastCps = $session->clickData->getCps();
-    }
+	private function checkSpike(PlayerSession $session) : void
+	{
+		$session->clickData->addCps();
+		if ($this->lastCps > 0 && ($session->clickData->getCps() - $this->lastCps) > 10) {
+			$this->fail($session);
+		}
+		$this->lastCps = $session->clickData->getCps();
+	}
 }

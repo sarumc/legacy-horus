@@ -19,7 +19,7 @@
  *
  */
 
-declare(strict_types = 1);
+declare(strict_types=1);
 
 namespace horus\check\combat\reach;
 
@@ -32,30 +32,46 @@ use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\event\Event;
 use pocketmine\network\mcpe\protocol\DataPacket;
 use saru\core\player\CustomPlayer;
+
 use function hypot;
 
-final class ReachB extends Check {
-
-	public function __construct() {
+final class ReachB extends Check
+{
+	public function __construct()
+	{
 		parent::__construct("Range attack exceeds a threshold defined by movement and maths");
 	}
 
-	public function getMaxViolations() : int {
+	public function getMaxViolations() : int
+	{
 		return 5;
 	}
 
-	public function onEvent(PlayerSession $session, Event $event) : void {
-		if(!$event instanceof EntityDamageEvent) return;
-		if(!$event instanceof EntityDamageByEntityEvent) return;
+	public function onEvent(PlayerSession $session, Event $event) : void
+	{
+		if (!$event instanceof EntityDamageEvent) {
+			return;
+		}
+		if (!$event instanceof EntityDamageByEntityEvent) {
+			return;
+		}
 
 		$atk = $event->getDamager();
 		$vic = $event->getEntity();
 
-		if(!$atk instanceof CustomPlayer) return;
-		if(!$vic instanceof CustomPlayer) return;
+		if (!$atk instanceof CustomPlayer) {
+			return;
+		}
+		if (!$vic instanceof CustomPlayer) {
+			return;
+		}
 
-		if($event instanceof EntityDamageByChildEntityEvent) return;
-		if($atk->isCreative()) return;
+		if ($event instanceof EntityDamageByChildEntityEvent) {
+			return;
+		}
+		if ($atk->isCreative()) {
+			return;
+		}
 
 		$atkL = $atk->getLocation();
 		$vicL = $vic->getLocation();
@@ -63,11 +79,19 @@ final class ReachB extends Check {
 		$threshold = 3.3;
 		$range = hypot($atkL->getX() - $vicL->getX(), $atkL->getZ() - $vicL->getZ());
 
-		if($range > 6.5) return;
-		if(!$vic->isSprinting() || MathUtils::getDistanceBetweenAngles($atkL->getYaw(), $vicL->getYaw()) < 90.0) $threshold += 0.5;
+		if ($range > 6.5) {
+			return;
+		}
+		if (!$vic->isSprinting() || MathUtils::getDistanceBetweenAngles($atkL->getYaw(), $vicL->getYaw()) < 90.0) {
+			$threshold += 0.5;
+		}
 
-		if($range > $threshold) $this->fail($session);
+		if ($range > $threshold) {
+			$this->fail($session);
+		}
 	}
 
-	public function onPacket(PlayerSession $session, DataPacket $packet) : void {}
+	public function onPacket(PlayerSession $session, DataPacket $packet) : void
+	{
+	}
 }

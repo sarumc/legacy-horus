@@ -19,19 +19,21 @@
  *
  */
 
-declare(strict_types = 1);
+declare(strict_types=1);
 
 namespace horus\player;
 
-abstract class PlayerData {
-
+abstract class PlayerData
+{
 	private PlayerSession $session;
 
-	public function __construct(PlayerSession $session) {
+	public function __construct(PlayerSession $session)
+	{
 		$this->session = $session;
 	}
 
-	public function getSession() : PlayerSession {
+	public function getSession() : PlayerSession
+	{
 		return $this->session;
 	}
 }

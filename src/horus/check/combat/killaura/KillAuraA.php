@@ -30,42 +30,60 @@ use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\event\Event;
 use pocketmine\network\mcpe\protocol\DataPacket;
-use pocketmine\player\Player;
 use pocketmine\Server;
 use saru\core\player\CustomPlayer;
 
-final class KillAuraA extends Check {
-
-	public function __construct() {
+final class KillAuraA extends Check
+{
+	public function __construct()
+	{
 		parent::__construct("Attacks too many entities in the same tick (1/20 seconds)");
 	}
 
-	public function getMaxViolations() : int {
+	public function getMaxViolations() : int
+	{
 		return 5;
 	}
 
-	public function onEvent(PlayerSession $session, Event $event) : void {
-		if(!$event instanceof EntityDamageEvent) return;
-		if(!$event instanceof EntityDamageByEntityEvent) return;
+	public function onEvent(PlayerSession $session, Event $event) : void
+	{
+		if (!$event instanceof EntityDamageEvent) {
+			return;
+		}
+		if (!$event instanceof EntityDamageByEntityEvent) {
+			return;
+		}
 
 		$atk = $event->getDamager();
 		$vic = $event->getEntity();
 
-		if(!$atk instanceof CustomPlayer) return;
-		if(!$vic instanceof CustomPlayer) return;
+		if (!$atk instanceof CustomPlayer) {
+			return;
+		}
+		if (!$vic instanceof CustomPlayer) {
+			return;
+		}
 
-		if($event instanceof EntityDamageByChildEntityEvent) return;
-		if($atk->isCreative()) return;
+		if ($event instanceof EntityDamageByChildEntityEvent) {
+			return;
+		}
+		if ($atk->isCreative()) {
+			return;
+		}
 
 		$tick = Server::getInstance()->getTick();
-		if($session->hitData->lastAttackTick != $tick) {
+		if ($session->hitData->lastAttackTick != $tick) {
 			$session->hitData->lastAttackTick = $tick;
 			return;
 		}
 
-		if($session->hitData->lastEntityHit !== $vic) $this->fail($session);
+		if ($session->hitData->lastEntityHit !== $vic) {
+			$this->fail($session);
+		}
 		$session->hitData->lastEntityHit = $vic;
 	}
 
-	public function onPacket(PlayerSession $session, DataPacket $packet) : void {}
+	public function onPacket(PlayerSession $session, DataPacket $packet) : void
+	{
+	}
 }

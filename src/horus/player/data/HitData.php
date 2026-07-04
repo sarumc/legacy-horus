@@ -19,23 +19,25 @@
  *
  */
 
-declare(strict_types = 1);
+declare(strict_types=1);
 
 namespace horus\player\data;
 
 use horus\player\PlayerData;
 use saru\core\player\CustomPlayer;
 
-class HitData extends PlayerData {
-
+class HitData extends PlayerData
+{
 	public int $lastAttackTick = 0;
 	public CustomPlayer $lastEntityHit;
 
-	public function getLastAttackTick() : int {
+	public function getLastAttackTick() : int
+	{
 		return $this->lastAttackTick;
 	}
 
-	public function lastEntityHit() : CustomPlayer {
+	public function lastEntityHit() : CustomPlayer
+	{
 		return $this->lastEntityHit;
 	}
 }

@@ -1,12 +1,46 @@
 <?php
 
+/*
+ *      __   __  _______  ______    __   __  _______
+ *     |  | |  ||       ||    _ |  |  | |  ||       |
+ *     |  |_|  ||   _   ||   | ||  |  | |  ||  _____|
+ *     |       ||  | |  ||   |_||_ |  |_|  || |_____
+ *     |       ||  |_|  ||    __  ||       ||_____  |
+ *     |   _   ||       ||   |  | ||       | _____| |
+ *     |__| |__||_______||___|  |_||_______||_______|
+ *
+ * Project: Horus - Anticheat for PocketMine-MP
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types=1);
 
 namespace horus\utils;
 
-final class TimeUtils {
-	public static function convertStringToDateFormat(string $format, ?\DateTime $time = null, string $type = "add"): ?\DateTime {
-		if ($format == "") return null;
+use function array_slice;
+use function array_splice;
+use function count;
+use function implode;
+use function in_array;
+use function intval;
+use function is_numeric;
+use function str_split;
+use function substr;
+use function var_dump;
+
+final class TimeUtils
+{
+	public static function convertStringToDateFormat(string $format, ?\DateTime $time = null, string $type = "add") : ?\DateTime
+	{
+		if ($format == "") {
+			return null;
+		}
 		$result = ($time === null ? new \DateTime("now") : $time);
 		$parts = str_split($format);
 		$timeUnits = ["y" => "year", "mo" => "month", "w" => "week", "d" => "day", "h" => "hour", "m" => "minute", "i" => "minute", "s" => "second"];
@@ -15,7 +49,9 @@ final class TimeUtils {
 
 		foreach ($parts as $part) {
 			++$i;
-			if (!isset($timeUnits[$part])) continue;
+			if (!isset($timeUnits[$part])) {
+				continue;
+			}
 			$number = implode("", array_slice($parts, 0, $i));
 			if (is_numeric($number)) {
 				$result->modify(($type == "add" ? "+" : "-") . intval($number) . $timeUnits[$part]);
@@ -25,29 +61,45 @@ final class TimeUtils {
 			}
 		}
 
-		if (!$changes) return null;
+		if (!$changes) {
+			return null;
+		}
 
 		return $result;
 	}
 
-	public static function isValidTimeFormat(string $timeFormat) : bool {
+	public static function isValidTimeFormat(string $timeFormat) : bool
+	{
 		$formats = ["y", "mo", "w", "d", "h", "m", "i", "s"];
 		var_dump(substr($timeFormat, -1));
 		var_dump(substr($timeFormat, 0, -1));
-		var_dump(in_array(substr($timeFormat, -1), $formats));
+		var_dump(in_array(substr($timeFormat, -1), $formats, true));
 		var_dump(is_numeric(substr($timeFormat, 0, -1)));
-		return in_array(substr($timeFormat, -1), $formats) && is_numeric(substr($timeFormat, 0, -1));
+		return in_array(substr($timeFormat, -1), $formats, true) && is_numeric(substr($timeFormat, 0, -1));
 	}
 
-	public static function diffString(\DateTime $target, \DateTime $object): string {
+	public static function diffString(\DateTime $target, \DateTime $object) : string
+	{
 		$diff = $target->diff($object);
 		$result = [];
-		if ($diff->y > 0) $result[] = $diff->y . " Year(s)";
-		if ($diff->m > 0) $result[] = $diff->m . " Month(s)";
-		if ($diff->d > 0) $result[] = $diff->d . " Day(s)";
-		if ($diff->h > 0) $result[] = $diff->h . " Hour(s)";
-		if ($diff->i > 0) $result[] = $diff->i . " Minute(s)";
-		if ($diff->s > 0) $result[] = $diff->s . " Second(s)";
+		if ($diff->y > 0) {
+			$result[] = $diff->y . " Year(s)";
+		}
+		if ($diff->m > 0) {
+			$result[] = $diff->m . " Month(s)";
+		}
+		if ($diff->d > 0) {
+			$result[] = $diff->d . " Day(s)";
+		}
+		if ($diff->h > 0) {
+			$result[] = $diff->h . " Hour(s)";
+		}
+		if ($diff->i > 0) {
+			$result[] = $diff->i . " Minute(s)";
+		}
+		if ($diff->s > 0) {
+			$result[] = $diff->s . " Second(s)";
+		}
 		if (count($result) > 0) {
 			return implode(", ", $result);
 		} else {

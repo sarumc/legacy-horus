@@ -32,28 +32,39 @@ use pocketmine\network\mcpe\protocol\LevelSoundEventPacket;
 use pocketmine\network\mcpe\protocol\types\inventory\UseItemOnEntityTransactionData;
 use pocketmine\network\mcpe\protocol\types\LevelSoundEvent;
 
-class AutoClickerA extends Check {
-
-	public function __construct() {
+class AutoClickerA extends Check
+{
+	public function __construct()
+	{
 		parent::__construct("Amount of clicks per second goes above a defined limit");
 	}
 
-	public function getMaxViolations() : int {
+	public function getMaxViolations() : int
+	{
 		return 5;
 	}
 
-	public function onEvent(PlayerSession $session, Event $event) : void {}
+	public function onEvent(PlayerSession $session, Event $event) : void
+	{
+	}
 
-	public function onPacket(PlayerSession $session, DataPacket $packet) : void {
-		if($packet instanceof InventoryTransactionPacket) {
+	public function onPacket(PlayerSession $session, DataPacket $packet) : void
+	{
+		if ($packet instanceof InventoryTransactionPacket) {
 			if ($packet->trData instanceof UseItemOnEntityTransactionData) {
 				if ($packet->trData->getActionType() === UseItemOnEntityTransactionData::ACTION_ATTACK) {
-					$session->clickData->addCps(); if($session->clickData->getCps() > 20) $this->fail($session);
+					$session->clickData->addCps();
+					if ($session->clickData->getCps() > 20) {
+						$this->fail($session);
+					}
 				}
 			}
 
 		} elseif (($packet instanceof LevelSoundEventPacket && $packet->sound === LevelSoundEvent::ATTACK_NODAMAGE)) {
-			$session->clickData->addCps(); if($session->clickData->getCps() > 20) $this->fail($session);
+			$session->clickData->addCps();
+			if ($session->clickData->getCps() > 20) {
+				$this->fail($session);
+			}
 		}
 	}
 }

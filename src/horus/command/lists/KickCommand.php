@@ -1,5 +1,24 @@
 <?php
 
+/*
+ *      __   __  _______  ______    __   __  _______
+ *     |  | |  ||       ||    _ |  |  | |  ||       |
+ *     |  |_|  ||   _   ||   | ||  |  | |  ||  _____|
+ *     |       ||  | |  ||   |_||_ |  |_|  || |_____
+ *     |       ||  |_|  ||    __  ||       ||_____  |
+ *     |   _   ||       ||   |  | ||       | _____| |
+ *     |__| |__||_______||___|  |_||_______||_______|
+ *
+ * Project: Horus - Anticheat for PocketMine-MP
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types=1);
 
 namespace horus\command\lists;
@@ -13,9 +32,10 @@ use saru\core\command\args\TargetPlayerArgument;
 use saru\core\player\CustomPlayer;
 use saru\core\utils\PlayerUtils;
 
-final class KickCommand extends BaseCommand {
-
-	protected function prepare() : void {
+final class KickCommand extends BaseCommand
+{
+	protected function prepare() : void
+	{
 		try {
 			$this->registerArgument(0, new TargetPlayerArgument(true));
 			$this->registerArgument(1, new RawStringArgument('reason', true));
@@ -24,8 +44,11 @@ final class KickCommand extends BaseCommand {
 		}
 	}
 
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		if (!$sender instanceof CustomPlayer) return;
+	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void
+	{
+		if (!$sender instanceof CustomPlayer) {
+			return;
+		}
 		if (!$sender->getRank()->isStaff()) {
 			$sender->sendErrorMessage('CMD_DEFAULT_MISSING_PERMISSION');
 			return;
@@ -37,7 +60,9 @@ final class KickCommand extends BaseCommand {
 			return;
 		}
 
-		if (!PlayerUtils::canApplySanction($sender, $target, 'kick')) return;
+		if (!PlayerUtils::canApplySanction($sender, $target, 'kick')) {
+			return;
+		}
 
 		$reason = (string) ($args['reason'] ?? 'Kicked by staff');
 		$target->kick("§cYou have been kicked!\n§7Reason: §f{$reason}");

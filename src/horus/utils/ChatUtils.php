@@ -25,18 +25,22 @@ namespace horus\utils;
 
 use horus\Horus;
 use saru\core\player\CustomPlayer;
+
+use function array_map;
 use function count;
 use function explode;
 use function in_array;
 use function preg_match_all;
+use function preg_split;
 use function str_contains;
 use function str_replace;
 use function strlen;
 use function strtolower;
 use function time;
+use const PREG_SPLIT_NO_EMPTY;
 
-final class ChatUtils {
-
+final class ChatUtils
+{
 	private static array $cooldown = [];
 	public static array $lastPlayer = [];
 
@@ -46,7 +50,8 @@ final class ChatUtils {
 	 * @param string $word The word to check against the list of banned words.
 	 * @return bool Returns true if the word is a banned word; false otherwise.
 	 */
-	public static function isBannedWord(string $word) : bool {
+	public static function isBannedWord(string $word) : bool
+	{
 		$banWords = Horus::$banwords;
 		return in_array(strtolower($word), array_map('strtolower', $banWords), true);
 	}
@@ -57,7 +62,8 @@ final class ChatUtils {
 	 * @param string $message The message to scan.
 	 * @return bool Returns true if the message contains at least one banned word; false otherwise.
 	 */
-	public static function containsBannedWord(string $message): bool {
+	public static function containsBannedWord(string $message) : bool
+	{
 		// Split message into words (basic split on whitespace and punctuation)
 		$words = preg_split('/[\s\W]+/', $message, -1, PREG_SPLIT_NO_EMPTY);
 
@@ -72,7 +78,8 @@ final class ChatUtils {
 	/**
 	 * Check a player message for various rules
 	 */
-	public static function checkMessage(CustomPlayer $player, string $message) : bool {
+	public static function checkMessage(CustomPlayer $player, string $message) : bool
+	{
 		$name = $player->getName();
 		$message = str_replace(" ", "", $message);
 

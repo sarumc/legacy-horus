@@ -31,8 +31,15 @@ use horus\player\PlayerSessionManager;
 use horus\task\async\UpdateBanwordsTask;
 use pocketmine\plugin\PluginBase;
 use pocketmine\utils\SingletonTrait;
+use function array_filter;
+use function array_map;
+use function explode;
+use function file_exists;
+use function file_get_contents;
+use function filesize;
 
-final class Horus extends PluginBase {
+final class Horus extends PluginBase
+{
 	use SingletonTrait;
 
 	public const PREFIX = __CLASS__;
@@ -43,14 +50,16 @@ final class Horus extends PluginBase {
 	private PlayerSessionManager $sessionManager;
 	private CheckManager $checkManager;
 
-	public function onLoad() : void {
+	public function onLoad() : void
+	{
 		self::setInstance($this);
 
 		$this->checkManager = new CheckManager();
 		$this->sessionManager = new PlayerSessionManager($this);
 	}
 
-	public function onEnable(): void {
+	public function onEnable() : void
+	{
 		$this->loadBanwords();
 		CommandLoader::loadCommands($this);
 
@@ -58,7 +67,8 @@ final class Horus extends PluginBase {
 		$this->getServer()->getPluginManager()->registerEvents(new PlayerListener(), $this);
 	}
 
-	private function loadBanwords() : void {
+	private function loadBanwords() : void
+	{
 		$directoryPath = __DIR__ . "/../../resources/";
 		$filePath = $directoryPath . "banwords.txt";
 
@@ -75,30 +85,36 @@ final class Horus extends PluginBase {
 
 		self::$banwordsFileSize = file_exists($filePath) ? filesize($filePath) : 0;
 		$this->getScheduler()->scheduleRepeatingTask(
-			new class($filePath) extends \pocketmine\scheduler\Task {
+			new class ($filePath) extends \pocketmine\scheduler\Task {
 				private string $path;
 
-				public function __construct(string $path) {
+				public function __construct(string $path)
+				{
 					$this->path = $path;
 				}
 
-				public function onRun(): void {
+				public function onRun() : void
+				{
 					$task = new UpdateBanwordsTask($this->path, Horus::$banwordsFileSize);
 					\pocketmine\Server::getInstance()->getAsyncPool()->submitTask($task);
 				}
-			}, 1728000 // Once every 24 hours (20 ticks/sec * 60 sec * 60 min * 24 hr)
+			},
+			1728000 // Once every 24 hours (20 ticks/sec * 60 sec * 60 min * 24 hr)
 		);
 	}
 
-	public function getSessionManager() : PlayerSessionManager{
+	public function getSessionManager() : PlayerSessionManager
+	{
 		return $this->sessionManager;
 	}
 
-	public function getCheckManager() : CheckManager {
+	public function getCheckManager() : CheckManager
+	{
 		return $this->checkManager;
 	}
 
-	public function hasGoodTps() : bool {
+	public function hasGoodTps() : bool
+	{
 		return $this->getServer()->getTicksPerSecondAverage() > 19.0;
 	}
 }

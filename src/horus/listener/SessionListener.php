@@ -1,5 +1,24 @@
 <?php
 
+/*
+ *      __   __  _______  ______    __   __  _______
+ *     |  | |  ||       ||    _ |  |  | |  ||       |
+ *     |  |_|  ||   _   ||   | ||  |  | |  ||  _____|
+ *     |       ||  | |  ||   |_||_ |  |_|  || |_____
+ *     |       ||  |_|  ||    __  ||       ||_____  |
+ *     |   _   ||       ||   |  | ||       | _____| |
+ *     |__| |__||_______||___|  |_||_______||_______|
+ *
+ * Project: Horus - Anticheat for PocketMine-MP
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types=1);
 
 namespace horus\listener;
@@ -9,22 +28,27 @@ use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerJoinEvent;
 use pocketmine\event\player\PlayerPreLoginEvent;
 use pocketmine\event\player\PlayerQuitEvent;
-use pocketmine\scheduler\ClosureTask;
 use pocketmine\utils\TextFormat;
 use saru\core\database\Database;
 use saru\core\database\models\ban\Ban;
 use saru\core\player\CustomPlayer;
+
+use function date;
 use function time;
+use const PHP_INT_MAX;
 
-final class SessionListener implements Listener {
-
+final class SessionListener implements Listener
+{
 	/** @var array<string, array{reason: string, expires: int}> uuid → ban info */
 	private static array $banCache = [];
 	private static bool $cacheLoaded = false;
 
-	public static function refreshBanCache() : void {
+	public static function refreshBanCache() : void
+	{
 		$provider = Database::getProvider();
-		if ($provider === null) return;
+		if ($provider === null) {
+			return;
+		}
 
 		self::$banCache = [];
 		$page = 0;
@@ -35,13 +59,17 @@ final class SessionListener implements Listener {
 				'offset' => $page * 200,
 			]);
 			foreach ($bans as $raw) {
-				if (!isset($raw['uuid'])) continue;
+				if (!isset($raw['uuid'])) {
+					continue;
+				}
 				$expires = isset($raw['expiration_date'])
 					? (int) (new \DateTime($raw['expiration_date']))->getTimestamp()
 					: PHP_INT_MAX;
-				if ($expires <= time()) continue;
+				if ($expires <= time()) {
+					continue;
+				}
 				self::$banCache[$raw['uuid']] = [
-					'reason'  => $raw['reason'] ?? 'No reason',
+					'reason' => $raw['reason'] ?? 'No reason',
 					'expires' => $expires,
 				];
 			}
@@ -51,7 +79,8 @@ final class SessionListener implements Listener {
 		self::$cacheLoaded = true;
 	}
 
-	public function onPreLogin(PlayerPreLoginEvent $event) : void {
+	public function onPreLogin(PlayerPreLoginEvent $event) : void
+	{
 		$uuid = $event->getPlayerInfo()->getUUID()->toString();
 
 		if (!self::$cacheLoaded) {
@@ -77,17 +106,23 @@ final class SessionListener implements Listener {
 		}
 	}
 
-	public function onJoin(PlayerJoinEvent $event) : void {
+	public function onJoin(PlayerJoinEvent $event) : void
+	{
 		$player = $event->getPlayer();
-		if (!$player instanceof CustomPlayer) return;
+		if (!$player instanceof CustomPlayer) {
+			return;
+		}
 
 		Horus::getInstance()->getSessionManager()->setSession($player);
 		Horus::getInstance()->getLogger()->info(TextFormat::YELLOW . "Horus is watching {$player->getName()}");
 	}
 
-	public function onQuit(PlayerQuitEvent $event) : void {
+	public function onQuit(PlayerQuitEvent $event) : void
+	{
 		$player = $event->getPlayer();
-		if (!$player instanceof CustomPlayer) return;
+		if (!$player instanceof CustomPlayer) {
+			return;
+		}
 
 		Horus::getInstance()->getSessionManager()->removeSession($player);
 		Horus::getInstance()->getLogger()->info(TextFormat::YELLOW . "Horus isn't watching {$player->getName()} anymore");

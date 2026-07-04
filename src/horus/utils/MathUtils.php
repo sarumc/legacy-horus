@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace horus\utils;
 
 use pocketmine\player\Player;
+
 use function abs;
 use function array_reduce;
 use function array_sum;
@@ -33,8 +34,8 @@ use function pow;
 use function sort;
 use function sqrt;
 
-final class MathUtils {
-
+final class MathUtils
+{
 	private const float VARIANCE_THRESHOLD = 1e-10;
 
 	/**
@@ -43,7 +44,8 @@ final class MathUtils {
 	 * @param Player $player The player
 	 * @return float The allowed distance
 	 */
-	public static function getAllowedDistance(Player $player) : float {
+	public static function getAllowedDistance(Player $player) : float
+	{
 		$threshold = $player->getNetworkSession()->getPing() * 0.010;
 		return $threshold + ($player->isOnGround() ? 4.0 : 6.2);
 	}
@@ -55,7 +57,8 @@ final class MathUtils {
 	 * @param float $angle2 Second angle
 	 * @return float The angular distance
 	 */
-	public static function getDistanceBetweenAngles(float $angle1, float $angle2) : float {
+	public static function getDistanceBetweenAngles(float $angle1, float $angle2) : float
+	{
 		$distance = abs($angle1 - $angle2) % 360.0;
 		if ($distance > 180.0) {
 			$distance = 360.0 - $distance;
@@ -69,12 +72,15 @@ final class MathUtils {
 	 * @param array $nums The array of numbers
 	 * @return float The standard deviation
 	 */
-	public static function getStandardDeviation(array $nums) : float {
+	public static function getStandardDeviation(array $nums) : float
+	{
 		$count = count($nums);
-		if ($count < 1) return 0.0;
+		if ($count < 1) {
+			return 0.0;
+		}
 
 		$average = array_sum($nums) / $count;
-		$variance = array_reduce($nums, fn($carry, $num) => $carry + pow($num - $average, 2), 0.0);
+		$variance = array_reduce($nums, fn ($carry, $num) => $carry + pow($num - $average, 2), 0.0);
 
 		return sqrt($variance / $count);
 	}
@@ -85,15 +91,20 @@ final class MathUtils {
 	 * @param array $data The data
 	 * @return float The kurtosis
 	 */
-	public static function getKurtosis(array $data) : float {
+	public static function getKurtosis(array $data) : float
+	{
 		$count = count($data);
-		if ($count < 3) return 0.0;
+		if ($count < 3) {
+			return 0.0;
+		}
 
 		$average = array_sum($data) / $count;
-		$variance = array_reduce($data, fn($carry, $num) => $carry + pow($num - $average, 2), 0.0);
-		$varianceSquared = array_reduce($data, fn($carry, $num) => $carry + pow($num - $average, 4), 0.0);
+		$variance = array_reduce($data, fn ($carry, $num) => $carry + pow($num - $average, 2), 0.0);
+		$varianceSquared = array_reduce($data, fn ($carry, $num) => $carry + pow($num - $average, 4), 0.0);
 
-		if ($variance < self::VARIANCE_THRESHOLD) return 0.0;
+		if ($variance < self::VARIANCE_THRESHOLD) {
+			return 0.0;
+		}
 
 		$effFirst = $count * ($count + 1) / (($count - 1) * ($count - 2) * ($count - 3));
 		$effSecond = 3 * pow($count - 1, 2) / (($count - 2) * ($count - 3));
@@ -107,12 +118,15 @@ final class MathUtils {
 	 * @param array $data The data
 	 * @return float The variance
 	 */
-	public static function getVariance(array $data) : float {
+	public static function getVariance(array $data) : float
+	{
 		$count = count($data);
-		if ($count < 1) return 0.0;
+		if ($count < 1) {
+			return 0.0;
+		}
 
 		$mean = array_sum($data) / $count;
-		$variance = array_reduce($data, fn($carry, $num) => $carry + pow($num - $mean, 2), 0.0);
+		$variance = array_reduce($data, fn ($carry, $num) => $carry + pow($num - $mean, 2), 0.0);
 
 		return $variance / $count;
 	}
@@ -123,9 +137,12 @@ final class MathUtils {
 	 * @param array $data The data
 	 * @return float The skewness
 	 */
-	public static function getSkewness(array $data) : float {
+	public static function getSkewness(array $data) : float
+	{
 		$count = count($data);
-		if ($count < 1) return 0.0;
+		if ($count < 1) {
+			return 0.0;
+		}
 
 		$mean = array_sum($data) / $count;
 		$sortedData = $data;

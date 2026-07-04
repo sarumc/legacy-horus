@@ -1,5 +1,24 @@
 <?php
 
+/*
+ *      __   __  _______  ______    __   __  _______
+ *     |  | |  ||       ||    _ |  |  | |  ||       |
+ *     |  |_|  ||   _   ||   | ||  |  | |  ||  _____|
+ *     |       ||  | |  ||   |_||_ |  |_|  || |_____
+ *     |       ||  |_|  ||    __  ||       ||_____  |
+ *     |   _   ||       ||   |  | ||       | _____| |
+ *     |__| |__||_______||___|  |_||_______||_______|
+ *
+ * Project: Horus - Anticheat for PocketMine-MP
+ * License: GNU Lesser General Public License v3.0 or later
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ */
+
 declare(strict_types=1);
 
 namespace horus\check;
@@ -34,12 +53,13 @@ use horus\check\packet\badpackets\BadPacketsD;
 use horus\check\packet\badpackets\BadPacketsE;
 use horus\check\world\nuker\NukerA;
 
-final class CheckManager {
-
+final class CheckManager
+{
 	/** @var Check[] */
 	private array $checks = [];
 
-	public function __construct() {
+	public function __construct()
+	{
 		$this->register(new ReachA());
 		$this->register(new ReachB());
 		$this->register(new KillAuraA());
@@ -75,16 +95,19 @@ final class CheckManager {
 		$this->register(new ChatFilter());
 	}
 
-	private function register(Check $check) : void {
+	private function register(Check $check) : void
+	{
 		$this->checks[$check->getName()] = $check;
 	}
 
-	public function getCheckByName(string $name) : ?Check {
+	public function getCheckByName(string $name) : ?Check
+	{
 		return $this->checks[$name] ?? null;
 	}
 
 	/** @return Check[] */
-	public function getChecks() : array {
+	public function getChecks() : array
+	{
 		return $this->checks;
 	}
 }

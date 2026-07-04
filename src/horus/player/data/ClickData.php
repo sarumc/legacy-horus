@@ -19,30 +19,34 @@
  *
  */
 
-declare(strict_types = 1);
+declare(strict_types=1);
 
 namespace horus\player\data;
 
 use horus\player\PlayerData;
+
 use function array_filter;
 use function array_unshift;
 use function count;
 use function microtime;
 
-final class ClickData extends PlayerData {
-
+final class ClickData extends PlayerData
+{
 	public int $cps = 0;
 	public array $clicks = [];
 
-	public function &getClicks() : array {
+	public function &getClicks() : array
+	{
 		return $this->clicks; // Reference return
 	}
 
-	public function getCps() : int {
+	public function getCps() : int
+	{
 		return $this->cps;
 	}
 
-	public function addCps() : void {
+	public function addCps() : void
+	{
 		$time = microtime(true);
 		array_unshift($this->clicks, );
 

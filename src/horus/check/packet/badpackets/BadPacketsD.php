@@ -10,34 +10,42 @@ use pocketmine\event\Event;
 use pocketmine\network\mcpe\protocol\ContainerClosePacket;
 use pocketmine\network\mcpe\protocol\DataPacket;
 use pocketmine\network\mcpe\protocol\InventoryTransactionPacket;
+
 use function microtime;
 
-final class BadPacketsD extends Check {
+final class BadPacketsD extends Check
+{
+    private int $containerActions = 0;
+    private float $windowStart = 0.0;
 
-	private int $containerActions = 0;
-	private float $windowStart = 0.0;
+    public function __construct()
+    {
+        parent::__construct('Detects impossible inventory/container actions — too fast clicks');
+    }
 
-	public function __construct() {
-		parent::__construct('Detects impossible inventory/container actions — too fast clicks');
-	}
+    public function getMaxViolations(): int
+    {
+        return 5;
+    }
 
-	public function getMaxViolations() : int {
-		return 5;
-	}
+    public function onEvent(PlayerSession $session, Event $event): void
+    {
+    }
 
-	public function onEvent(PlayerSession $session, Event $event) : void {}
+    public function onPacket(PlayerSession $session, DataPacket $packet): void
+    {
+        if (!$packet instanceof InventoryTransactionPacket && !$packet instanceof ContainerClosePacket) {
+            return;
+        }
 
-	public function onPacket(PlayerSession $session, DataPacket $packet) : void {
-		if (!$packet instanceof InventoryTransactionPacket && !$packet instanceof ContainerClosePacket) return;
+        $now = microtime(true);
+        if ($now - $this->windowStart > 0.2) {
+            $this->windowStart = $now;
+            $this->containerActions = 0;
+        }
 
-		$now = microtime(true);
-		if ($now - $this->windowStart > 0.2) {
-			$this->windowStart = $now;
-			$this->containerActions = 0;
-		}
-
-		if (++$this->containerActions > 15) {
-			$this->fail($session);
-		}
-	}
+        if (++$this->containerActions > 15) {
+            $this->fail($session);
+        }
+    }
 }

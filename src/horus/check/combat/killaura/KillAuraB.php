@@ -32,30 +32,37 @@ use pocketmine\network\mcpe\protocol\InventoryTransactionPacket;
 use pocketmine\network\mcpe\protocol\types\inventory\UseItemOnEntityTransactionData;
 use pocketmine\Server;
 
-final class KillAuraB extends Check {
+final class KillAuraB extends Check
+{
+    private int $lastSwingTick = 0;
 
-	private int $lastSwingTick = 0;
+    public function __construct()
+    {
+        parent::__construct("Attacking without swing their arm, common pattern on ToolBox");
+    }
 
-	public function __construct() {
-		parent::__construct("Attacking without swing their arm, common pattern on ToolBox");
-	}
+    public function getMaxViolations(): int
+    {
+        return 5;
+    }
 
-	public function getMaxViolations() : int {
-		return 5;
-	}
+    public function onEvent(PlayerSession $session, Event $event): void
+    {
+    }
 
-	public function onEvent(PlayerSession $session, Event $event) : void {}
+    public function onPacket(PlayerSession $session, DataPacket $packet): void
+    {
+        if ($packet instanceof InventoryTransactionPacket) {
+            if ($packet->trData instanceof UseItemOnEntityTransactionData) {
+                if ($packet->trData->getActionType() === UseItemOnEntityTransactionData::ACTION_ATTACK) {
+                    if ((Server::getInstance()->getTick() - $this->lastSwingTick) > 3 && $this->lastSwingTick !== 0) {
+                        $this->fail($session);
+                    }
+                }
+            }
 
-	public function onPacket(PlayerSession $session, DataPacket $packet) : void {
-		if($packet instanceof InventoryTransactionPacket) {
-			if($packet->trData instanceof UseItemOnEntityTransactionData) {
-				if($packet->trData->getActionType() === UseItemOnEntityTransactionData::ACTION_ATTACK) {
-					if((Server::getInstance()->getTick() - $this->lastSwingTick) > 3 && $this->lastSwingTick !== 0) $this->fail($session);
-				}
-			}
-
-		} elseif($packet instanceof AnimatePacket && $packet->action === AnimatePacket::ACTION_SWING_ARM) {
-			$this->lastSwingTick = Server::getInstance()->getTick();
-		}
-	}
+        } elseif ($packet instanceof AnimatePacket && $packet->action === AnimatePacket::ACTION_SWING_ARM) {
+            $this->lastSwingTick = Server::getInstance()->getTick();
+        }
+    }
 }

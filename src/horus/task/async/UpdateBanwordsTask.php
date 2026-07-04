@@ -7,17 +7,19 @@ namespace horus\task\async;
 use pocketmine\scheduler\AsyncTask;
 use horus\Horus;
 
-class UpdateBanwordsTask extends AsyncTask {
-
+class UpdateBanwordsTask extends AsyncTask
+{
     private string $filePath;
     private int $lastFileSize;
 
-    public function __construct(string $filePath, int $lastFileSize = 0) {
+    public function __construct(string $filePath, int $lastFileSize = 0)
+    {
         $this->filePath = $filePath;
         $this->lastFileSize = $lastFileSize;
     }
 
-    public function onRun(): void {
+    public function onRun(): void
+    {
         if (!file_exists($this->filePath)) {
             $this->setResult(null);
             return;
@@ -37,11 +39,12 @@ class UpdateBanwordsTask extends AsyncTask {
         ]);
     }
 
-    public function onCompletion(): void {
+    public function onCompletion(): void
+    {
         $result = $this->getResult();
         if (is_array($result) && $result['updated'] === true) {
             Horus::$banwords = explode("\n", $result['content']);
-			Horus::$banwordsFileSize = $result['size'];
+            Horus::$banwordsFileSize = $result['size'];
         }
     }
 }

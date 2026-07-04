@@ -12,45 +12,59 @@ use pocketmine\network\mcpe\protocol\DataPacket;
 use pocketmine\network\mcpe\protocol\PlayerAuthInputPacket;
 use saru\core\player\CustomPlayer;
 
-final class NoFallA extends Check {
+final class NoFallA extends Check
+{
+    private int $groundTick = 0;
 
-	private int $groundTick = 0;
+    public function __construct()
+    {
+        parent::__construct('Detects NoFall — player avoids fall damage by faking ground state');
+    }
 
-	public function __construct() {
-		parent::__construct('Detects NoFall — player avoids fall damage by faking ground state');
-	}
+    public function getMaxViolations(): int
+    {
+        return 5;
+    }
 
-	public function getMaxViolations() : int {
-		return 5;
-	}
+    public function onEvent(PlayerSession $session, Event $event): void
+    {
+        if (!$event instanceof EntityDamageEvent) {
+            return;
+        }
+        if ($event->getCause() !== EntityDamageEvent::CAUSE_FALL) {
+            return;
+        }
 
-	public function onEvent(PlayerSession $session, Event $event) : void {
-		if (!$event instanceof EntityDamageEvent) return;
-		if ($event->getCause() !== EntityDamageEvent::CAUSE_FALL) return;
+        $player = $session->getPlayer();
+        if (!$player instanceof CustomPlayer) {
+            return;
+        }
 
-		$player = $session->getPlayer();
-		if (!$player instanceof CustomPlayer) return;
+        // On ground but taking fall damage — packets lie about ground state
+        if ($player->isOnGround()) {
+            $this->fail($session);
+        }
+    }
 
-		// On ground but taking fall damage — packets lie about ground state
-		if ($player->isOnGround()) {
-			$this->fail($session);
-		}
-	}
+    public function onPacket(PlayerSession $session, DataPacket $packet): void
+    {
+        if (!$packet instanceof PlayerAuthInputPacket) {
+            return;
+        }
 
-	public function onPacket(PlayerSession $session, DataPacket $packet) : void {
-		if (!$packet instanceof PlayerAuthInputPacket) return;
+        $player = $session->getPlayer();
+        if (!$player instanceof CustomPlayer) {
+            return;
+        }
 
-		$player = $session->getPlayer();
-		if (!$player instanceof CustomPlayer) return;
-
-		$onGround = ($packet->getInputFlags() & (1 << 0)) !== 0;
-		if (!$onGround && $player->isOnGround()) {
-			if (++$this->groundTick >= 10) {
-				$this->fail($session);
-				$this->groundTick = 0;
-			}
-		} else {
-			$this->groundTick = 0;
-		}
-	}
+        $onGround = ($packet->getInputFlags() & (1 << 0)) !== 0;
+        if (!$onGround && $player->isOnGround()) {
+            if (++$this->groundTick >= 10) {
+                $this->fail($session);
+                $this->groundTick = 0;
+            }
+        } else {
+            $this->groundTick = 0;
+        }
+    }
 }

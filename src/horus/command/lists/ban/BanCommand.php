@@ -13,45 +13,49 @@ use pocketmine\Server;
 use saru\core\command\args\TargetPlayerArgument;
 use saru\core\player\CustomPlayer;
 use saru\core\utils\PlayerUtils;
-use function implode;
-use function array_slice;
 
-final class BanCommand extends BaseCommand {
+final class BanCommand extends BaseCommand
+{
+    protected function prepare(): void
+    {
+        try {
+            $this->registerArgument(0, new TargetPlayerArgument(true));
+            $this->registerArgument(1, new IntegerArgument('days', true));
+            $this->registerArgument(2, new RawStringArgument('reason', true));
+        } catch (ArgumentOrderException $e) {
+            Server::getInstance()->getLogger()->error($e->getMessage());
+        }
+    }
 
-	protected function prepare() : void {
-		try {
-			$this->registerArgument(0, new TargetPlayerArgument(true));
-			$this->registerArgument(1, new IntegerArgument('days', true));
-			$this->registerArgument(2, new RawStringArgument('reason', true));
-		} catch (ArgumentOrderException $e) {
-			Server::getInstance()->getLogger()->error($e->getMessage());
-		}
-	}
+    public function onRun(CommandSender $sender, string $aliasUsed, array $args): void
+    {
+        if (!$sender instanceof CustomPlayer) {
+            return;
+        }
+        if (!$sender->getRank()->isStaff()) {
+            $sender->sendErrorMessage('CMD_DEFAULT_MISSING_PERMISSION');
+            return;
+        }
 
-	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void {
-		if (!$sender instanceof CustomPlayer) return;
-		if (!$sender->getRank()->isStaff()) {
-			$sender->sendErrorMessage('CMD_DEFAULT_MISSING_PERMISSION');
-			return;
-		}
+        $target = $args['player'] ?? null;
+        if (!($target instanceof CustomPlayer)) {
+            $sender->sendErrorMessage('CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS');
+            return;
+        }
 
-		$target = $args['player'] ?? null;
-		if (!($target instanceof CustomPlayer)) {
-			$sender->sendErrorMessage('CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS');
-			return;
-		}
+        if (!PlayerUtils::canApplySanction($sender, $target, 'ban')) {
+            return;
+        }
 
-		if (!PlayerUtils::canApplySanction($sender, $target, 'ban')) return;
+        $days   = (int) ($args['days'] ?? 30);
+        $reason = (string) ($args['reason'] ?? 'No reason');
 
-		$days   = (int) ($args['days'] ?? 30);
-		$reason = (string) ($args['reason'] ?? 'No reason');
+        $expiration = new \DateTime();
+        $expiration->modify("+{$days} days");
 
-		$expiration = new \DateTime();
-		$expiration->modify("+{$days} days");
+        $target->ban($sender, 'CHEAT', $reason, $expiration);
+        $target->kick("§cYou have been banned!\n§7Reason: §f{$reason}\n§7Duration: §f{$days}d");
 
-		$target->ban($sender, 'CHEAT', $reason, $expiration);
-		$target->kick("§cYou have been banned!\n§7Reason: §f{$reason}\n§7Duration: §f{$days}d");
-
-		$sender->sendLocalizedMessage('CMD_BAN_SUCCESS', [$target->getDisplayName(), $reason]);
-	}
+        $sender->sendLocalizedMessage('CMD_BAN_SUCCESS', [$target->getDisplayName(), $reason]);
+    }
 }

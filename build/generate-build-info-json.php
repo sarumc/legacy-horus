@@ -21,33 +21,23 @@
 
 declare(strict_types=1);
 
-namespace horus;
+use horus\VersionInfo;
 
-use function is_null;
-use function shell_exec;
-use function trim;
+require_once __DIR__ . '/../vendor/autoload.php';
 
-final class VersionInfo {
-	public const NAME = 'Horus';
-	public const VERSION = '1.0.0';
-	public const AUTHOR = 'Saru Team';
-
-	private static ?string $gitHash = null;
-
-	public static function getGitHash() : string {
-		if(!is_null(self::$gitHash)) {
-			return self::$gitHash;
-		}
-
-		self::$gitHash = trim(shell_exec('git rev-parse --short HEAD'));
-		return self::$gitHash;
-	}
-
-	public function getAuthor() : string {
-		return self::AUTHOR;
-	}
-
-	public function __toString() : string {
-		return self::NAME . ' v' . self::VERSION . ' (' . self::getGitHash() . ')';
-	}
+if(count($argv) !== 6){
+	fwrite(STDERR, "required args: <git hash> <tag name> <github repo (owner/name)> <build number> <github actions run ID> \n");
+	exit(1);
 }
+
+echo json_encode([
+	"version" => VersionInfo::VERSION,
+	"build" => (int) $argv[4],
+	"is_dev" => VersionInfo::IS_DEVELOPMENT_BUILD,
+	"git_commit" => $argv[1],
+	"date" => time(),
+	"details_url" => "https://github.com/$argv[3]/releases/tag/$argv[2]",
+	"download_url" => "https://github.com/$argv[3]/releases/download/$argv[2]/Horus.phar",
+	"source_url" => "https://github.com/$argv[3]/tree/$argv[2]",
+	"build_log_url" => "https://github.com/$argv[3]/actions/runs/$argv[5]",
+], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";

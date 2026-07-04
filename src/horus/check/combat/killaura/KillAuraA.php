@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace horus\check\combat\killaura;
 
 use horus\check\Check;
-use horus\session\PlayerSession;
+use horus\player\PlayerSession;
 use pocketmine\event\entity\EntityDamageByChildEntityEvent;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDamageEvent;
@@ -32,6 +32,7 @@ use pocketmine\event\Event;
 use pocketmine\network\mcpe\protocol\DataPacket;
 use pocketmine\player\Player;
 use pocketmine\Server;
+use saru\core\player\CustomPlayer;
 
 final class KillAuraA extends Check {
 
@@ -50,20 +51,20 @@ final class KillAuraA extends Check {
 		$atk = $event->getDamager();
 		$vic = $event->getEntity();
 
-		if(!$atk instanceof Player) return;
-		if(!$vic instanceof Player) return;
+		if(!$atk instanceof CustomPlayer) return;
+		if(!$vic instanceof CustomPlayer) return;
 
 		if($event instanceof EntityDamageByChildEntityEvent) return;
 		if($atk->isCreative()) return;
 
 		$tick = Server::getInstance()->getTick();
-		if($session->lastAttackTick != $tick) {
-			$session->lastAttackTick = $tick;
+		if($session->hitData->lastAttackTick != $tick) {
+			$session->hitData->lastAttackTick = $tick;
 			return;
 		}
 
-		if($session->lastEntityHit !== $vic) $this->fail($session);
-		$session->lastEntityHit = $vic;
+		if($session->hitData->lastEntityHit !== $vic) $this->fail($session);
+		$session->hitData->lastEntityHit = $vic;
 	}
 
 	public function onPacket(PlayerSession $session, DataPacket $packet) : void {}

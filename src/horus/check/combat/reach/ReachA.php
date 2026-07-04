@@ -24,14 +24,14 @@ declare(strict_types = 1);
 namespace horus\check\combat\reach;
 
 use horus\check\Check;
-use horus\session\PlayerSession;
+use horus\player\PlayerSession;
 use horus\utils\MathUtils;
 use pocketmine\event\entity\EntityDamageByChildEntityEvent;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\event\Event;
 use pocketmine\network\mcpe\protocol\DataPacket;
-use pocketmine\player\Player;
+use saru\core\player\CustomPlayer;
 
 final class ReachA extends Check {
 
@@ -50,7 +50,7 @@ final class ReachA extends Check {
 		$atk = $event->getDamager();
 		$vic = $event->getEntity();
 
-		if(!$atk instanceof Player) return;
+		if(!$atk instanceof CustomPlayer) return;
 
 		if($event instanceof EntityDamageByChildEntityEvent) return;
 		if($atk->isCreative()) return;

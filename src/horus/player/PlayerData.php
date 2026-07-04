@@ -21,7 +21,7 @@
 
 declare(strict_types = 1);
 
-namespace horus\session;
+namespace horus\player;
 
 abstract class PlayerData {
 

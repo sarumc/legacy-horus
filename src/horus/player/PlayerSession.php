@@ -21,24 +21,24 @@
 
 declare(strict_types = 1);
 
-namespace horus\session;
+namespace horus\player;
 
 use horus\Horus;
-use horus\session\data\ClickData;
-use horus\session\data\HitData;
+use horus\player\data\ClickData;
+use horus\player\data\HitData;
 use pocketmine\event\Event;
 use pocketmine\network\mcpe\protocol\DataPacket;
-use pocketmine\player\Player;
+use saru\core\player\CustomPlayer;
 
 final class PlayerSession {
 
-	public Player $player;
+	public CustomPlayer $player;
 	public array $checkViolations;
 
 	public ClickData $clickData;
 	public HitData $hitData;
 
-	public function __construct(Player $player) {
+	public function __construct(CustomPlayer $player) {
 		$this->player = $player;
 
 		$this->checkViolations = [];
@@ -58,7 +58,7 @@ final class PlayerSession {
 		}
 	}
 
-	public function getPlayer() : Player {
+	public function getPlayer() : CustomPlayer {
 		return $this->player;
 	}
 

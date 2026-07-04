@@ -1,11 +1,17 @@
 {
-    "name": "saru/horus",
-    "description": "An autonomous moderator for pocketmine 5.0",
+    "name": "saru-mc/horus",
+    "description": "Anti-cheat & moderation plugin for SaruMC network",
     "type": "plugin",
     "require": {
-        "friendsofphp/php-cs-fixer": "^3.64"
+        "php": ">=8.2",
+        "cortexpe/commando": "dev-master"
     },
     "license": "GPL-3.0-or-later",
+    "autoload": {
+        "psr-4": {
+            "horus\\": "src/horus/"
+        }
+    },
     "authors": [
         {
             "name": "Alexis Daugé",

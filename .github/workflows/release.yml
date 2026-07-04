@@ -1,0 +1,79 @@
+name: Release
+
+on:
+  push:
+    tags: "*"
+
+jobs:
+  draft:
+    name: Create GitHub draft release
+    if: "startsWith(github.event.head_commit.message, 'release: ')"
+    runs-on: ubuntu-20.04
+    strategy:
+      fail-fast: false
+      matrix:
+        php-version: [8.2]
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Restore Composer package cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/composer/files
+            ~/.cache/composer/vcs
+          key: "composer-v2-cache-${{ hashFiles('./composer.lock') }}"
+          restore-keys: |
+            composer-v2-cache-
+
+      - name: Install Composer dependencies
+        run: composer install --no-dev --prefer-dist --no-interaction --ignore-platform-reqs
+
+      - name: Build Horus.phar
+        run: php -dphar.readonly=0 build/make-phar.php --git ${{ github.sha }}
+
+      - name: Get release versions
+        id: get-versions
+        run: |
+          echo VERSION=$(php -r 'require "vendor/autoload.php"; echo \horus\VersionInfo::VERSION;') >> $GITHUB_OUTPUT
+
+      - name: Install Doxygen
+        run: sudo apt-get update && sudo apt-get install -y doxygen
+
+      - name: Generate Doxygen documentation
+        run: doxygen doxygen/doxygen.conf
+
+      - name: Generate build info
+        run: |
+          php build/generate-build-info-json.php \
+            ${{ github.sha }} \
+            ${{ steps.get-versions.outputs.VERSION }} \
+            ${{ github.repository }} \
+            ${{ github.run_number }} \
+            ${{ github.run_id }} \
+            > build_info.json    
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release_artifacts
+          path: |
+            ${{ github.workspace }}/Horus.phar
+            ${{ github.workspace }}/build_info.json
+
+      - name: Create draft release
+        uses: ncipollo/release-action@v1.14.0
+        with:
+          artifacts: ${{ github.workspace }}/Horus.phar,${{ github.workspace }}/build_info.json
+          commit: ${{ github.sha }}
+          draft: true
+
+          name: Horus ${{ steps.get-versions.outputs.VERSION }}
+          tag: ${{ steps.get-versions.outputs.VERSION }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          body: |
+            Please see the [changelogs](${{ github.server_url }}/${{ github.repository }}/blob/changelogs/${{ steps.get-versions.outputs.VERSION }}.md) for details.
+            :books: Doxygen documentation can be found [here](docs/index.html).

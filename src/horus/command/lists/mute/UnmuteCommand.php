@@ -27,6 +27,7 @@ use CortexPE\Commando\args\RawStringArgument;
 use CortexPE\Commando\BaseCommand;
 use CortexPE\Commando\exception\ArgumentOrderException;
 use pocketmine\command\CommandSender;
+use pocketmine\permission\DefaultPermissions;
 use pocketmine\Server;
 use saru\core\database\Database;
 use saru\core\player\CustomPlayer;
@@ -40,6 +41,7 @@ final class UnmuteCommand extends BaseCommand
 		} catch (ArgumentOrderException $e) {
 			Server::getInstance()->getLogger()->error($e->getMessage());
 		}
+			$this->setPermission(DefaultPermissions::ROOT_USER);
 	}
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void
@@ -62,14 +64,14 @@ final class UnmuteCommand extends BaseCommand
 			return;
 		}
 
-		$rows = $provider->executeSelect('player.offline', ['name' => $name]);
+		$rows = $provider->findPlayersByName($name);
 		if (empty($rows)) {
 			$sender->sendErrorMessage('CMD_DEFAULT_PLAYER_NOT_OFFLINE_OR_NOT_EXISTS');
 			return;
 		}
 
-		$playerId = (int) ($rows[0]['player_id'] ?? 0);
-		$provider->executeChange('sanction.mute.remove', ['player_id' => $playerId]);
+		$playerId = (int) ($rows[0]['id'] ?? $rows[0]['player_id'] ?? 0);
+		$provider->removeMute($playerId);
 		$sender->sendLocalizedMessage('CMD_UNMUTE_SUCCESS', [$name]);
 	}
 }

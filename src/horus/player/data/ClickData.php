@@ -48,7 +48,7 @@ final class ClickData extends PlayerData
 	public function addCps() : void
 	{
 		$time = microtime(true);
-		array_unshift($this->clicks, );
+		array_unshift($this->clicks, $time);
 
 		$this->cps = count(array_filter($this->clicks, function (float $t) use ($time) : bool {
 			return ($time - $t) <= 1;

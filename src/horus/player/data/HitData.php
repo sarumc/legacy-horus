@@ -29,7 +29,7 @@ use saru\core\player\CustomPlayer;
 class HitData extends PlayerData
 {
 	public int $lastAttackTick = 0;
-	public CustomPlayer $lastEntityHit;
+	public ?CustomPlayer $lastEntityHit = null;
 
 	public function getLastAttackTick() : int
 	{

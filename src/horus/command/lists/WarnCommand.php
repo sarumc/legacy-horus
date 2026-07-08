@@ -27,6 +27,7 @@ use CortexPE\Commando\args\RawStringArgument;
 use CortexPE\Commando\BaseCommand;
 use CortexPE\Commando\exception\ArgumentOrderException;
 use pocketmine\command\CommandSender;
+use pocketmine\permission\DefaultPermissions;
 use pocketmine\Server;
 use saru\core\command\args\TargetPlayerArgument;
 use saru\core\player\CustomPlayer;
@@ -42,6 +43,7 @@ final class WarnCommand extends BaseCommand
 		} catch (ArgumentOrderException $e) {
 			Server::getInstance()->getLogger()->error($e->getMessage());
 		}
+			$this->setPermission(DefaultPermissions::ROOT_USER);
 	}
 
 	public function onRun(CommandSender $sender, string $aliasUsed, array $args) : void
